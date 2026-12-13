@@ -6,10 +6,10 @@ Thank you to everyone who has contributed to GoVex!
 
 | Contributor | Profile | Commits |
 | :--- | :--- | ---: |
-| @newoxanamerym | [https://github.com/newoxanamerym](https://github.com/newoxanamerym) | 149 |
+| @newoxanamerym | [https://github.com/newoxanamerym](https://github.com/newoxanamerym) | 155 |
 | @zetad2 | [https://github.com/zetad2](https://github.com/zetad2) | 49 |
 | @supper-coder | [https://github.com/supper-coder](https://github.com/supper-coder) | 21 |
-| @iDevo-ll | [https://github.com/iDevo-ll](https://github.com/iDevo-ll) | 20 |
+| @iDevo-ll | [https://github.com/iDevo-ll](https://github.com/iDevo-ll) | 21 |
 | @loanhakim | [https://github.com/loanhakim](https://github.com/loanhakim) | 20 |
 | @ktwu1997 | [https://github.com/ktwu1997](https://github.com/ktwu1997) | 11 |
 | @flaviomartil | [https://github.com/flaviomartil](https://github.com/flaviomartil) | 9 |

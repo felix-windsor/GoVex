@@ -2,6 +2,7 @@ package vex
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -18,7 +19,7 @@ import (
 // For example `(v) => query = v` returns ("v", "query = v"), while `() => save()` returns ("", "save()").
 func translateEventHandler(expr string) (string, string) {
 	expr = strings.TrimSpace(expr)
-	if idx := strings.Index(expr, "=>"); idx != -1 {
+	if idx := findHandlerArrow(expr); idx != -1 {
 		lhs := strings.TrimSpace(expr[:idx])
 		body := strings.TrimSpace(expr[idx+2:])
 		if strings.HasPrefix(lhs, "(") && strings.HasSuffix(lhs, ")") {
@@ -37,6 +38,32 @@ func translateEventHandler(expr string) (string, string) {
 		return "", expr + "()"
 	}
 	return "", expr
+}
+
+// findHandlerArrow skips literals and nested expressions in a handler call.
+func findHandlerArrow(expr string) int {
+	depth := 0
+	for i := 0; i < len(expr); i++ {
+		switch expr[i] {
+		case '"', '\'', '`':
+			literal, err := strconv.QuotedPrefix(expr[i:])
+			if err != nil {
+				return -1
+			}
+			i += len(literal) - 1
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			if depth > 0 {
+				depth--
+			}
+		case '=':
+			if depth == 0 && strings.HasPrefix(expr[i:], "=>") {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 // translateExpr converts JSX sugar like `cond ? a : b` into `goxrt.Ternary(cond, a, b)`.

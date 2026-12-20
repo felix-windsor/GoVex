@@ -752,7 +752,7 @@ export component Main() {
 	_ = os.WriteFile(filepath.Join(dir, "core", "pages", "Pages.gox"), []byte(`mod pages
 import "govex/router"
 export component Home() { return <h1>Home</h1> }
-export component User(nav *router.Nav, id int) {
+export component User(nav *router.Nav, id int, tab string = "profile") {
 	nav.SetTitle("User")
 	return <h1>User {id}</h1>
 }
@@ -786,6 +786,7 @@ routes {
 	layout Main
 	"/"           -> Home
 	"/users/{id}" -> User
+	"/users/{id}/{tab}" -> User
 	"/admin"      -> AdminRoutes
 	"/home"       => "/"
 	_             -> NotFound
@@ -840,7 +841,8 @@ routes {
 		`HeadHTML:      "<link rel=\"icon\" href=\"/favicon.svg\" />"`,
 		`func BuildRouter() *goxrouter.Tree`,
 		`strconv.Atoi(params["id"])`,
-		`pages.NewUser(ctx, nav, __p_id)`,
+		`pages.NewUser(ctx, nav, __p_id, "profile")`,
+		`pages.NewUser(ctx, nav, __p_id, params["tab"])`,
 		`tree.Mount("/admin", admin.AdminRoutes()`,
 		`tree.Redirect("/home", "/")`,
 	} {

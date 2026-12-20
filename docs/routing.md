@@ -241,6 +241,11 @@ export component ProjectDetail(nav *router.Nav, id string) {
 }
 ```
 
+A page prop with a default can be omitted from the route pattern. For example,
+`User(id int, tab string = "profile")` receives `"profile"` on `"/users/{id}"`
+and the captured tab on `"/users/{id}/{tab}"`. Omitting a required prop still
+produces `E040`.
+
 Supported parameter types in routed page components:
 
 - `string`
@@ -332,7 +337,7 @@ Vex validates `_app.gox` and `mod __route__` files at build time and in the LSP:
 
 | Code   | Meaning                                                                                                         |
 | ------ | --------------------------------------------------------------------------------------------------------------- |
-| `E040` | A page component expects a route parameter that is missing from its route pattern.                              |
+| `E040` | A required page parameter is missing from its route pattern.                                                    |
 | `E041` | Unknown route/layout component, unsupported route parameter type, or invalid parameter on a layout.             |
 | `E042` | Conflicting or duplicate route patterns within the same `routes` block.                                         |
 | `E043` | Configured `app.src` or `app.static` path does not exist / is not a directory, or `app.transitions` is invalid. |

@@ -467,6 +467,10 @@ func (c *compiler) buildPageFactoryExpr(pattern, target string, line int, errs *
 			continue
 		}
 		if !patternParams[p.Name] {
+			if p.Default != "" {
+				callArgs = append(callArgs, translateExpr(p.Default))
+				continue
+			}
 			*errs = append(*errs, diag.Diagnostic{
 				File:     c.diagFile(),
 				Line:     line,

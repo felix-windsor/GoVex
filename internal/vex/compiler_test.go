@@ -1643,8 +1643,11 @@ export component App() {
 	out := string(code)
 	for _, want := range []string{
 		`NewCheck(ctx, 24, "currentColor", 2)`,
+		`goxrt.PropsSig(24, "currentColor", 2)`,
 		`NewCheck(ctx, 16, "currentColor", 2)`,
+		`goxrt.PropsSig(16, "currentColor", 2)`,
 		`NewCheck(ctx, 24, "#ff0000", 3)`,
+		`goxrt.PropsSig(24, "#ff0000", 3)`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected %q in compiled code:\n%s", want, out)

@@ -390,7 +390,9 @@ func (c *compiler) emitChildComponent(w *bytes.Buffer, el *parser.ElementNode) e
 				}
 				if propIdx >= len(propArgs) {
 					if p.Default != "" {
-						allArgs = append(allArgs, translateExpr(p.Default))
+						value := translateExpr(p.Default)
+						allArgs = append(allArgs, value)
+						sigArgs = append(sigArgs, value)
 						continue
 					}
 					return diag.Diagnostic{

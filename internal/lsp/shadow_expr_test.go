@@ -117,17 +117,9 @@ func TestAtGoDefinitionAndCompletionWithGopls(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0644); err != nil {
 		t.Fatal(err)
 	}
-	ctrlGo := `package app
-
-type Ctrl struct{}
-
-func (c Ctrl) CanRedo() bool { return true }
-func (c Ctrl) Redo() {}
-`
-	if err := os.WriteFile(filepath.Join(dir, "ctrl.go"), []byte(ctrlGo), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "_mod.gox"), []byte("map {}\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-
 	srv := NewServer(bytes.NewBuffer(nil), io.Discard)
 	defer func() {
 		if srv.gopls != nil {
@@ -151,7 +143,13 @@ export component Board() {
 			</form>
 		</div>
 	)
-}`
+}
+
+type Ctrl struct{}
+
+func (c Ctrl) CanRedo() bool { return true }
+func (c Ctrl) Redo() {}
+`
 	uri := pathToFileURI(filepath.Join(dir, "Board.gox"))
 	srv.docs[uri] = gox
 
@@ -206,30 +204,9 @@ func TestAtGoMultilineJSXDefinitionAndCompletionWithGopls(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0644); err != nil {
 		t.Fatal(err)
 	}
-	typesGo := `package app
-
-type ThemeSet struct {
-	IconBtn string
-}
-
-func GetTheme(dark bool) ThemeSet {
-	return ThemeSet{IconBtn: "btn"}
-}
-
-type NavActions struct{}
-
-func (NavActions) ToggleMobileSidebar() {}
-
-type NavFlow struct {
-	Actions NavActions
-}
-
-var NavFlowVal = NavFlow{}
-`
-	if err := os.WriteFile(filepath.Join(dir, "types.go"), []byte(typesGo), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "_mod.gox"), []byte("map {}\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-
 	srv := NewServer(bytes.NewBuffer(nil), io.Discard)
 	defer func() {
 		if srv.gopls != nil {
@@ -256,7 +233,28 @@ export component Header(showSidebarToggle bool) {
 			})
 		</div>
 	)
-}`
+}
+
+type ThemeSet struct {
+	IconBtn string
+}
+
+func GetTheme(dark bool) ThemeSet {
+	return ThemeSet{IconBtn: "btn"}
+}
+
+type NavActions struct{}
+
+func (NavActions) ToggleMobileSidebar() {}
+
+type NavFlow struct {
+	Actions NavActions
+}
+
+func (f NavFlow) Use(_ any) NavFlow { return f }
+
+var NavFlowVal = NavFlow{}
+`
 	uri := pathToFileURI(filepath.Join(dir, "Header.gox"))
 	srv.docs[uri] = gox
 

@@ -1105,6 +1105,24 @@ func (b *Builder) validatePreviewFile() (string, *modfile.ModFile, error) {
 	if info.IsDir() {
 		return "", nil, fmt.Errorf("--preview target is a directory, expected a .gox file: %s", b.PreviewFile)
 	}
+	rootAbs := filepath.Clean(b.ProjectDir)
+	for dir := filepath.Dir(previewPath); dir != rootAbs && strings.HasPrefix(dir, rootAbs+string(filepath.Separator)); {
+		for _, name := range []string{modfile.FileName, modfile.AltFileName} {
+			if st, statErr := os.Stat(filepath.Join(dir, name)); statErr == nil && !st.IsDir() {
+				relSub, relErr := filepath.Rel(rootAbs, dir)
+				if relErr != nil {
+					relSub = dir
+				}
+				relSub = filepath.ToSlash(relSub)
+				return "", nil, fmt.Errorf("%s has its own %s — run `govex dev %s` directly (without --preview)", relSub, name, relSub)
+			}
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
 	return previewPath, mf, nil
 }
 

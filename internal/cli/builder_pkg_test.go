@@ -893,6 +893,30 @@ func TestPreviewModeExtensionPackage(t *testing.T) {
 	if checked < 2 {
 		t.Fatalf("expected at least 2 checked files, got %d", checked)
 	}
+
+	// 3. Targeting a .gox file inside a nested subproject with its own _mod.gox fails with guidance.
+	for rel, content := range map[string]string{
+		"examples/playground/_mod.gox":     "map {\n    ui -> \"./core/ui/\"\n}\n",
+		"examples/playground/core/App.gox": "mod app\n\nexport component App() { return <div>sub</div> }\n",
+	} {
+		full := filepath.Join(extDir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bNested, err := NewBuilder(extDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bNested.PreviewFile = "examples/playground/core/App.gox"
+	if _, err := bNested.Check(); err == nil {
+		t.Fatalf("expected nested _mod.gox error for --preview")
+	} else if !strings.Contains(err.Error(), "examples/playground has its own _mod.gox") || !strings.Contains(err.Error(), "govex dev examples/playground") {
+		t.Fatalf("unexpected nested _mod.gox error: %v", err)
+	}
 }
 
 func TestPreviewBuildKeepsAllReexportedFiles(t *testing.T) {

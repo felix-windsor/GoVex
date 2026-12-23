@@ -577,10 +577,14 @@ func collectReachableExternalFiles(appFiles []string, rootMF *modfile.ModFile) [
 		queue = append(queue, queueItem{path: filepath.Clean(f), modFile: rootMF, isApp: true})
 	}
 
+	type fileSymbolInfo struct {
+		exports []string
+		all     []string
+	}
 	visitedFiles := make(map[string]bool)
 	visitedFullTargets := make(map[string]bool)
 	dirEntriesCache := make(map[string][]string)
-	fileExportsCache := make(map[string][]string) // file -> exported component/route names (nil = none)
+	fileSymbolsCache := make(map[string]fileSymbolInfo) // file -> exported & all component/route names
 	var out []externalGoxFile
 
 	enqueueFile := func(filePath string, mf *modfile.ModFile, parsed *parser.File) {
@@ -593,33 +597,60 @@ func collectReachableExternalFiles(appFiles []string, rootMF *modfile.ModFile) [
 		queue = append(queue, queueItem{path: clean, modFile: mf, parsed: parsed})
 	}
 
-	getFileExports := func(filePath string) ([]string, *parser.File) {
-		if exports, ok := fileExportsCache[filePath]; ok {
-			return exports, nil
+	getFileSymbols := func(filePath string) (fileSymbolInfo, *parser.File) {
+		if info, ok := fileSymbolsCache[filePath]; ok {
+			return info, nil
 		}
 		raw, err := os.ReadFile(filePath)
 		if err != nil {
-			fileExportsCache[filePath] = nil
-			return nil, nil
+			fileSymbolsCache[filePath] = fileSymbolInfo{}
+			return fileSymbolInfo{}, nil
 		}
 		astFile, err := parser.Parse(string(raw))
 		if err != nil {
-			fileExportsCache[filePath] = nil
-			return nil, nil
+			fileSymbolsCache[filePath] = fileSymbolInfo{}
+			return fileSymbolInfo{}, nil
 		}
-		var exports []string
+		var info fileSymbolInfo
 		for _, comp := range astFile.Components {
+			info.all = append(info.all, comp.Name)
 			if comp.Exported {
-				exports = append(exports, comp.Name)
+				info.exports = append(info.exports, comp.Name)
 			}
 		}
 		for _, rb := range astFile.Routes {
+			info.all = append(info.all, rb.Name)
 			if rb.Exported {
-				exports = append(exports, rb.Name)
+				info.exports = append(info.exports, rb.Name)
 			}
 		}
-		fileExportsCache[filePath] = exports
-		return exports, astFile
+		fileSymbolsCache[filePath] = info
+		return info, astFile
+	}
+
+	readDirGoxFiles := func(cleanTarget string) []string {
+		if files, cached := dirEntriesCache[cleanTarget]; cached {
+			return files
+		}
+		var files []string
+		info, err := os.Stat(cleanTarget)
+		if err != nil {
+			dirEntriesCache[cleanTarget] = nil
+			return nil
+		}
+		if !info.IsDir() {
+			if strings.HasSuffix(cleanTarget, ".gox") && !modfile.IsModFile(filepath.Base(cleanTarget)) {
+				files = []string{cleanTarget}
+			}
+		} else if entries, err := os.ReadDir(cleanTarget); err == nil {
+			for _, e := range entries {
+				if !e.IsDir() && strings.HasSuffix(e.Name(), ".gox") && !modfile.IsModFile(e.Name()) {
+					files = append(files, filepath.Join(cleanTarget, e.Name()))
+				}
+			}
+		}
+		dirEntriesCache[cleanTarget] = files
+		return files
 	}
 
 	enqueueTarget := func(targetPath string, mf *modfile.ModFile, wantedSymbols map[string]bool) {
@@ -632,26 +663,7 @@ func collectReachableExternalFiles(appFiles []string, rootMF *modfile.ModFile) [
 			visitedFullTargets[key] = true
 		}
 
-		files, cached := dirEntriesCache[cleanTarget]
-		if !cached {
-			info, err := os.Stat(cleanTarget)
-			if err != nil {
-				return
-			}
-			if !info.IsDir() {
-				if strings.HasSuffix(cleanTarget, ".gox") && !modfile.IsModFile(filepath.Base(cleanTarget)) {
-					files = []string{cleanTarget}
-				}
-			} else if entries, err := os.ReadDir(cleanTarget); err == nil {
-				for _, e := range entries {
-					if !e.IsDir() && strings.HasSuffix(e.Name(), ".gox") && !modfile.IsModFile(e.Name()) {
-						files = append(files, filepath.Join(cleanTarget, e.Name()))
-					}
-				}
-			}
-			dirEntriesCache[cleanTarget] = files
-		}
-
+		files := readDirGoxFiles(cleanTarget)
 		for _, f := range files {
 			if visitedFiles[f] {
 				continue
@@ -660,15 +672,35 @@ func collectReachableExternalFiles(appFiles []string, rootMF *modfile.ModFile) [
 				enqueueFile(f, mf, nil)
 				continue
 			}
-			exports, parsed := getFileExports(f)
+			info, parsed := getFileSymbols(f)
 			// Always keep helper files that declare no exported components/routes;
 			// otherwise enqueue only if at least one exported symbol is requested.
-			if len(exports) == 0 {
+			if len(info.exports) == 0 {
 				enqueueFile(f, mf, parsed)
 				continue
 			}
-			for _, sym := range exports {
+			for _, sym := range info.exports {
 				if wantedSymbols[sym] {
+					enqueueFile(f, mf, parsed)
+					break
+				}
+			}
+		}
+	}
+
+	enqueueSameDirSiblings := func(dir string, mf *modfile.ModFile, wanted map[string]bool) {
+		files := readDirGoxFiles(filepath.Clean(dir))
+		for _, f := range files {
+			if visitedFiles[f] {
+				continue
+			}
+			info, parsed := getFileSymbols(f)
+			if len(info.all) == 0 {
+				enqueueFile(f, mf, parsed)
+				continue
+			}
+			for _, sym := range info.all {
+				if wanted[sym] {
 					enqueueFile(f, mf, parsed)
 					break
 				}
@@ -724,12 +756,106 @@ func collectReachableExternalFiles(appFiles []string, rootMF *modfile.ModFile) [
 				enqueueTarget(cleanTarget, cur.modFile, wantedFromImport(imp))
 			}
 		}
+
+		if !cur.isApp {
+			if needed := collectUnresolvedComponentTags(astFile); len(needed) > 0 {
+				enqueueSameDirSiblings(filepath.Dir(cur.path), cur.modFile, needed)
+			}
+		}
 	}
 
 	sort.Slice(out, func(i, j int) bool {
 		return out[i].path < out[j].path
 	})
 	return out
+}
+
+func collectUnresolvedComponentTags(f *parser.File) map[string]bool {
+	if f == nil {
+		return nil
+	}
+	known := make(map[string]bool)
+	for _, comp := range f.Components {
+		known[comp.Name] = true
+	}
+	for _, rb := range f.Routes {
+		known[rb.Name] = true
+	}
+	for _, imp := range f.GoxImports {
+		if imp.IsCSS || imp.IsExport || !imp.IsNamed {
+			continue
+		}
+		for _, it := range imp.Items {
+			if it.Alias != "" {
+				known[it.Alias] = true
+			} else {
+				known[it.Name] = true
+			}
+		}
+	}
+
+	var needed map[string]bool
+	addNeeded := func(name string) {
+		if name == "" || strings.Contains(name, ".") || known[name] {
+			return
+		}
+		if c := name[0]; c < 'A' || c > 'Z' {
+			return
+		}
+		if needed == nil {
+			needed = make(map[string]bool)
+		}
+		needed[name] = true
+	}
+
+	var walkNode func(n parser.Node)
+	walkNode = func(n parser.Node) {
+		switch x := n.(type) {
+		case *parser.ElementNode:
+			if x == nil {
+				return
+			}
+			if x.IsComponent {
+				addNeeded(x.Tag)
+			}
+			for _, ch := range x.Children {
+				walkNode(ch)
+			}
+		case *parser.GoBlockNode:
+			if x == nil {
+				return
+			}
+			for _, seg := range x.Segments {
+				if seg.Element != nil {
+					walkNode(seg.Element)
+				}
+			}
+		}
+	}
+
+	for _, comp := range f.Components {
+		walkNode(comp.View)
+		for _, er := range comp.EarlyReturns {
+			walkNode(er.View)
+		}
+	}
+
+	var walkRoutes func(entries []parser.RouteEntry)
+	walkRoutes = func(entries []parser.RouteEntry) {
+		for _, e := range entries {
+			if e.Kind != parser.RouteRedirect && e.Kind != parser.RouteGroup {
+				addNeeded(e.Target)
+			}
+			for _, lay := range e.Layouts {
+				addNeeded(lay)
+			}
+			walkRoutes(e.Children)
+		}
+	}
+	for _, rb := range f.Routes {
+		walkRoutes(rb.Entries)
+	}
+	return needed
 }
 
 func loadExternalPackageMod(dir string) (*modfile.ModFile, bool) {

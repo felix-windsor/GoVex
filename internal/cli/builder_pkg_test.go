@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 func TestBuilderCompilesEncapsulatedPackageAndBridgesGoMod(t *testing.T) {
@@ -971,5 +973,64 @@ func TestPreviewBuildKeepsAllReexportedFiles(t *testing.T) {
 	third, err := builder.Build(os.DevNull, true)
 	if err != nil || third.GoxCompiled != 2 || third.GoxSkipped != first.GoxCompiled-2 {
 		t.Fatalf("editing one dual-role source should rebuild just its two outputs, got %+v, %v", third, err)
+	}
+}
+
+func TestCollectReachableExternalFilesIncludesSiblingComponents(t *testing.T) {
+	base := t.TempDir()
+	extDir := filepath.Join(base, "ext-ui")
+	for rel, content := range map[string]string{
+		"_mod.gox":                        "pkg {\n    name -> \"vexui\"\n    entry -> \"./entry.gox\"\n}\nmap {\n    feedback -> \"./components/feedback/\"\n}\n",
+		"entry.gox":                       "mod vexui\n\nfrom \"feedback\" export { Toast, Toaster, Unused }\n",
+		"components/feedback/Toast.gox":   "mod feedback\n\nexport component Toast(msg string) {\n    return <div>{msg}</div>\n}\n",
+		"components/feedback/Toaster.gox": "mod feedback\n\nexport component Toaster() {\n    return <section><Toast msg=\"hi\" /></section>\n}\n",
+		"components/feedback/Unused.gox":  "mod feedback\n\nexport component Unused() {\n    return <span>unused</span>\n}\n",
+	} {
+		p := filepath.Join(extDir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	appDir := filepath.Join(base, "app")
+	for rel, content := range map[string]string{
+		"_mod.gox": "map {\n    vexui -> local \"../ext-ui/\"\n}\n",
+		"App.gox":  "mod app\n\nfrom \"vexui\" use { Toaster }\n\nexport component App() {\n    return <main><Toaster /></main>\n}\n",
+	} {
+		p := filepath.Join(appDir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	rootMF, err := modfile.LoadWithOptions(appDir, modfile.LoadOptions{AllowLocalExt: true})
+	if err != nil {
+		t.Fatalf("load root modfile: %v", err)
+	}
+	reachable := collectReachableExternalFiles([]string{filepath.Join(appDir, "App.gox")}, rootMF)
+	found := make(map[string]bool)
+	for _, ef := range reachable {
+		found[filepath.Base(ef.path)] = true
+	}
+	if !found["Toaster.gox"] || !found["Toast.gox"] {
+		t.Fatalf("expected both Toaster.gox and sibling Toast.gox reachable, got: %v", found)
+	}
+	if found["Unused.gox"] {
+		t.Fatalf("expected Unused.gox to remain tree-shaken, got: %v", found)
+	}
+
+	// End-to-end build must succeed without `undefined: NewToast`.
+	b, err := NewBuilder(appDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Build(os.DevNull, true); err != nil {
+		t.Fatalf("Build() failed with sibling component in extension: %v", err)
 	}
 }

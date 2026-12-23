@@ -244,6 +244,16 @@ func TestIsolationMaskAndMediaRules(t *testing.T) {
 	if merged.ForcedColors == nil || merged.ForcedColors.Outline != "2px solid Highlight" || merged.ForcedColors.BorderColor != "ButtonText" {
 		t.Fatalf("expected ForcedColors merged, got %+v", merged.ForcedColors)
 	}
+	// Mutating cloned sub-styles must not affect the original style.
+	merged.MotionSafe.Animation = "none"
+	if s.MotionSafe.Animation != "pulse 2s infinite" {
+		t.Fatalf("expected cloneStyle to deep-copy MotionSafe, original mutated to %q", s.MotionSafe.Animation)
+	}
+	mergedOnly := (Style{}).Merge(s)
+	mergedOnly.ForcedColors.Outline = "none"
+	if s.ForcedColors.Outline != "2px solid Highlight" {
+		t.Fatalf("expected cloneStyle to deep-copy ForcedColors, original mutated to %q", s.ForcedColors.Outline)
+	}
 }
 
 func TestMergeModernCSSFields(t *testing.T) {

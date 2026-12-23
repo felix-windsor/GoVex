@@ -271,6 +271,12 @@ func cloneStyle(s *Style) *Style {
 	if cp.ReducedMotion != nil {
 		cp.ReducedMotion = cloneStyle(cp.ReducedMotion)
 	}
+	if cp.MotionSafe != nil {
+		cp.MotionSafe = cloneStyle(cp.MotionSafe)
+	}
+	if cp.ForcedColors != nil {
+		cp.ForcedColors = cloneStyle(cp.ForcedColors)
+	}
 	if cp.Starting != nil {
 		cp.Starting = cloneStyle(cp.Starting)
 	}

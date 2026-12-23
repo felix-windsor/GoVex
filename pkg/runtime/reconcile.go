@@ -195,11 +195,24 @@ func (c *Context) TryMountChild(key, propsSig string, factory func() (Component,
 		c.mu.Unlock()
 		return comp, true
 	}
+	delete(c.mountEffects, key)
+	prevInMount := c.inMount
+	c.inMount = true
 	c.mu.Unlock()
 
 	var comp Component
 	var ok bool
-	c.withScope(key, func() { comp, ok = factory() })
+	func() {
+		defer func() {
+			c.mu.Lock()
+			c.inMount = prevInMount
+			if !ok || comp == nil {
+				delete(c.mountEffects, key)
+			}
+			c.mu.Unlock()
+		}()
+		c.withScope(key, func() { comp, ok = factory() })
+	}()
 	if !ok || comp == nil {
 		return nil, false
 	}

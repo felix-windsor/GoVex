@@ -100,7 +100,10 @@ type Context struct {
 	mounted      map[string]bool   // Scopes whose OnMount callback has already fired
 	emitted      []EmittedEvent
 	effects      []ClientEffect
+	mountEffects map[string][]ClientEffect
 	effectSeq    int
+	inRender     bool
+	inMount      bool
 	viewport     Viewport
 	usesViewport bool
 	dark         bool
@@ -150,6 +153,7 @@ func (c *Context) BeginRender() {
 	clear(c.effects)
 	c.effects = c.effects[:0]
 	c.effectSeq = 0
+	c.inRender = true
 	c.evtSeq = 0 // The same page gets the same IDs, so a patch holds only what changed
 	c.Status = 0
 	clear(c.pageHead)
@@ -166,10 +170,12 @@ func (c *Context) EndRender() {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.inRender = false
 	for k, entry := range c.children {
 		if !entry.seen {
 			delete(c.children, k)
 			delete(c.mounted, k)
+			delete(c.mountEffects, k)
 			c.dropBindersLocked(k)
 		}
 	}

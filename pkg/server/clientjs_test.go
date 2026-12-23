@@ -32,6 +32,21 @@ func TestClientJSBindsThisAndEvent(t *testing.T) {
 		}
 	}
 
+	// Extend client.js check with hover events and data-gox-ignore morph protection.
+	for _, want := range []string{
+		`delegateHoverEvent("pointerover", "pointerenter");`,
+		`delegateHoverEvent("pointerout", "pointerleave");`,
+		`delegateHoverEvent("mouseover", "mouseenter");`,
+		`delegateHoverEvent("mouseout", "mouseleave");`,
+		`if (cur.hasAttribute && cur.hasAttribute("data-gox-ignore")) return null;`,
+		`(cur.hasAttribute && cur.hasAttribute("data-gox-ignore")) ||`,
+		`(next.hasAttribute && next.hasAttribute("data-gox-ignore"))`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("expected %q in /_gox/client.js", want)
+		}
+	}
+
 	node, err := exec.LookPath("node")
 	if err != nil {
 		if os.Getenv("CI") != "" {
@@ -98,6 +113,38 @@ for (const [domEvent, attr] of cases) {
   assert.equal(got.self, owner, domEvent + ": expected this === owner");
   assert.equal(got.box, codebox, domEvent + ": expected this.closest('[data-codebox]')");
   assert.equal(got.ev, ev, domEvent + ": expected event === dispatched event");
+}
+
+// Hover events fire when relatedTarget is outside owner, and are suppressed when moving inside owner.
+const hoverCases = [
+  ["pointerover", "data-gox-js-pointerenter"],
+  ["pointerout", "data-gox-js-pointerleave"],
+  ["mouseover", "data-gox-js-mouseenter"],
+  ["mouseout", "data-gox-js-mouseleave"],
+];
+for (const [domEvent, attr] of hoverCases) {
+  const code = "globalThis.__recorded.push({ self: this, ev: event })";
+  const inner = makeEl({});
+  const outer = makeEl({});
+  const owner = makeEl({ [attr]: code }, {});
+  owner.contains = (node) => node === owner || node === inner;
+  const child = makeEl({}, { ["[" + attr + "]"]: owner });
+
+  // Transition inside owner must be suppressed.
+  listeners.get(domEvent)({ target: child, relatedTarget: inner });
+  assert.equal(recorded.length, 0, domEvent + ": child crossing must not fire");
+
+  // Transition from/to outside fires with this === owner.
+  const ev = { target: child, relatedTarget: outer };
+  listeners.get(domEvent)(ev);
+  const got = recorded.pop();
+  assert.equal(got.self, owner, domEvent + ": expected this === owner");
+  assert.equal(got.ev, ev, domEvent + ": expected event === dispatched event");
+
+  // Null relatedTarget (e.g. leaving viewport) also fires.
+  const evNull = { target: child, relatedTarget: null };
+  listeners.get(domEvent)(evNull);
+  assert.equal(recorded.pop().self, owner, domEvent + ": null relatedTarget should fire");
 }
 `
 	dir := t.TempDir()

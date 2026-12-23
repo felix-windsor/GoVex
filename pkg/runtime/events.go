@@ -3,6 +3,7 @@ package runtime
 import (
 	"hash/fnv"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -166,40 +167,100 @@ func (c *Context) PopEmittedEvents() []EmittedEvent {
 // ClientEffect registers a scoped browser JavaScript hook executed when the active component
 // mounts in the browser. If the JS snippet returns a function (`return () => { ... }`),
 // client.js invokes it automatically when the component unmounts or navigates away.
+// Effects registered during component construction (outside a render pass or inside MountChild)
+// persist across re-renders until the component unmounts.
 func (c *Context) ClientEffect(jsCode string) {
 	if c == nil || strings.TrimSpace(jsCode) == "" {
 		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if !c.inRender || c.inMount {
+		if c.mountEffects == nil {
+			c.mountEffects = make(map[string][]ClientEffect)
+		}
+		list := c.mountEffects[c.scope]
+		key := c.scope + "#mfx:" + strconv.Itoa(len(list))
+		c.mountEffects[c.scope] = append(list, ClientEffect{Key: key, Code: jsCode})
+		return
+	}
 	key := c.scope + "#fx:" + strconv.Itoa(c.effectSeq)
 	c.effectSeq++
 	c.effects = append(c.effects, ClientEffect{Key: key, Code: jsCode})
 }
 
 // ClientEffectKey is like ClientEffect but uses an explicit key (so changing key re-runs
-// cleanup and mount).
+// cleanup and mount). Effects registered during component construction persist across
+// re-renders until the component unmounts; render-time calls with the same key override them.
 func (c *Context) ClientEffectKey(key, jsCode string) {
 	if c == nil || key == "" || strings.TrimSpace(jsCode) == "" {
 		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.effects = append(c.effects, ClientEffect{Key: c.scope + "#fx:" + key, Code: jsCode})
+	fullKey := c.scope + "#fx:" + key
+	if !c.inRender || c.inMount {
+		if c.mountEffects == nil {
+			c.mountEffects = make(map[string][]ClientEffect)
+		}
+		list := c.mountEffects[c.scope]
+		for i := range list {
+			if list[i].Key == fullKey {
+				list[i].Code = jsCode
+				return
+			}
+		}
+		c.mountEffects[c.scope] = append(list, ClientEffect{Key: fullKey, Code: jsCode})
+		return
+	}
+	c.effects = append(c.effects, ClientEffect{Key: fullKey, Code: jsCode})
 }
 
-// Effects returns a copy of the client effects registered during the current render pass.
+// Effects returns a copy of the active client effects, combining persisted mount-time
+// effects with effects registered during the current render pass.
 func (c *Context) Effects() []ClientEffect {
 	if c == nil {
 		return nil
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if len(c.effects) == 0 {
+	if len(c.mountEffects) == 0 {
+		if len(c.effects) == 0 {
+			return nil
+		}
+		out := make([]ClientEffect, len(c.effects))
+		copy(out, c.effects)
+		return out
+	}
+	scopes := make([]string, 0, len(c.mountEffects))
+	total := len(c.effects)
+	for sc, list := range c.mountEffects {
+		if len(list) == 0 {
+			continue
+		}
+		scopes = append(scopes, sc)
+		total += len(list)
+	}
+	if total == 0 {
 		return nil
 	}
-	out := make([]ClientEffect, len(c.effects))
-	copy(out, c.effects)
+	slices.Sort(scopes)
+	out := make([]ClientEffect, 0, total)
+	idxByKey := make(map[string]int, total)
+	for _, sc := range scopes {
+		for _, eff := range c.mountEffects[sc] {
+			idxByKey[eff.Key] = len(out)
+			out = append(out, eff)
+		}
+	}
+	for _, eff := range c.effects {
+		if idx, ok := idxByKey[eff.Key]; ok {
+			out[idx] = eff
+			continue
+		}
+		idxByKey[eff.Key] = len(out)
+		out = append(out, eff)
+	}
 	return out
 }
 

@@ -1159,6 +1159,35 @@
   delegateEvent("focusin", "focus", false);
   delegateEvent("focusout", "blur", false);
 
+  // Delegated hover handlers (pointerenter/pointerleave/mouseenter/mouseleave).
+  // These events do not bubble, so listen to their bubbling counterparts and filter
+  // out transitions between descendants using relatedTarget containment.
+  function delegateHoverEvent(domEvent, name) {
+    const jsAttr = "data-gox-js-" + name;
+    const srvAttr = "data-gox-on-" + name;
+    root.addEventListener(domEvent, (e) => {
+      if (!e.target || typeof e.target.closest !== "function") return;
+      const rel = e.relatedTarget;
+
+      const jsTarget = e.target.closest("[" + jsAttr + "]");
+      if (jsTarget && root.contains(jsTarget) && (!rel || !jsTarget.contains(rel))) {
+        runJS(jsTarget.getAttribute(jsAttr), {}, false, jsTarget, e);
+      }
+
+      const target = e.target.closest("[" + srvAttr + "]");
+      if (!target || !root.contains(target) || (rel && target.contains(rel))) return;
+      clearAllDebounces();
+      const id = target.getAttribute(srvAttr);
+      if (runLocally(target, id, undefined)) return;
+      const seq = ++clientSeq;
+      send({ type: "event", id, seq, binds: collectBinds(root, seq) }, target, name);
+    });
+  }
+  delegateHoverEvent("pointerover", "pointerenter");
+  delegateHoverEvent("pointerout", "pointerleave");
+  delegateHoverEvent("mouseover", "mouseenter");
+  delegateHoverEvent("mouseout", "mouseleave");
+
   // Lightweight DOM morphing (preserves focus & unchanged nodes).
   // Patch nodes are parsed as <template> content, so SVG children are created
   // in the SVG namespace with case-correct attributes (viewBox,
@@ -1498,6 +1527,7 @@
       cur = el.parent.nodes[el.index];
       if (!cur || cur.localName.toLowerCase() !== el.tag) return null;
     }
+    if (cur.hasAttribute && cur.hasAttribute("data-gox-ignore")) return null;
     let liveChildCount = 0;
     for (let i = 0; i < cur.children.length; i++) {
       if (!cur.children[i].__goxLeaving) liveChildCount++;
@@ -1625,6 +1655,12 @@
     }
 
     if (cur.nodeType === Node.ELEMENT_NODE) {
+      if (
+        (cur.hasAttribute && cur.hasAttribute("data-gox-ignore")) ||
+        (next.hasAttribute && next.hasAttribute("data-gox-ignore"))
+      ) {
+        return cur;
+      }
       const inst = instances.get(cur);
       if (inst && inst !== rendering) {
         // New values for the parameters make a new instance on the server, so the page

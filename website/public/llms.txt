@@ -171,7 +171,7 @@ var Card = styles.Style{
   - Margins (`Margin`, `MarginTop`, `MarginRight`, `MarginBottom`, `MarginLeft`)
   - Padding (`Padding`, `PaddingTop`, `PaddingRight`, `PaddingBottom`, `PaddingLeft`)
   - Borders (`Border`, `BorderTop`, `BorderRight`, `BorderBottom`, `BorderLeft`, `BorderColor`, `BorderCollapse`, `Radius`)
-  - Color and effects (`Bg`, `Color`, `Shadow`, `BackdropFilter`, `MixBlendMode`, `Opacity`, `ClipPath`)
+  - Color and effects (`Bg`, `Color`, `Shadow`, `BackdropFilter`, `MixBlendMode`, `Isolation`, `Opacity`, `ClipPath`, `MaskImage`, `WebkitMaskImage`)
   - Interaction (`Content`, `Cursor`, `PointerEvents`, `Visibility`, `UserSelect`, `Resize`, `Appearance`, `AccentColor`, `ListStyle`)
   - Outline (`Outline`, `OutlineColor`, `OutlineOffset`)
   - Motion (`Transform`, `Transition`, `Animation`)
@@ -180,7 +180,7 @@ var Card = styles.Style{
   - Wrapping (`WhiteSpace`, `TextOverflow`, `OverflowWrap`, `WordBreak`)
   - Containers (`ContainerType`, `ContainerName`)
 - `Bg`, `Radius` and `Shadow` set `background`, `border-radius` and `box-shadow`. `GridTemplateColumns` takes precedence over `GridCols`. Use `MixBlendMode` for `mix-blend-mode` and `TextShadow` for `text-shadow`.
-- Nested fields of type `*Style` are `Sm`, `Md`, `Lg`, `Xl`, `Hover`, `Focus`, `FocusVisible`, `Active`, `Disabled`, `Dark`, `ReducedMotion`, `Starting` (`@starting-style`), and `Exit` (`[data-gox-leaving]` exit animations before WebSocket DOM removal). Nesting supports up to 12 levels. Use `Rules map[string]*Style` for scoped selectors (use a single `&` to target an external ancestor, e.g. `"#gox-root[data-gox-state=\"reconnecting\"] &"` or `".group:hover & > span"`), `Themes map[string]*Style` for `[data-theme="<name>"]` overrides, `Container map[string]*Style` for container queries, and `Supports map[string]*Style` for `@supports (...)` queries.
+- Nested fields of type `*Style` are `Sm`, `Md`, `Lg`, `Xl`, `Hover`, `Focus`, `FocusVisible`, `Active`, `Disabled`, `Dark`, `ReducedMotion`, `MotionSafe`, `ForcedColors`, `Starting` (`@starting-style`), and `Exit` (`[data-gox-leaving]` exit animations before WebSocket DOM removal). Nesting supports up to 12 levels. Use `Rules map[string]*Style` for scoped selectors (use a single `&` to target an external ancestor, e.g. `"#gox-root[data-gox-state=\"reconnecting\"] &"` or `".group:hover & > span"`), `Themes map[string]*Style` for `[data-theme="<name>"]` overrides, `Container map[string]*Style` for container queries, and `Supports map[string]*Style` for `@supports (...)` queries.
 - Scroll-driven, 3D, background, and SVG stroke fields: `AnimationTimeline`, `AnimationRange`, `TransformOrigin`, `TransformStyle`, `Perspective`, `BackfaceVisibility`, `BackgroundSize`, `BackgroundPosition`, `WillChange`, `StrokeDasharray`, `StrokeDashoffset`.
 - Typed `@property` rules: `styles.DefineProperty("--angle", "<angle>", "0deg", false)` attached via `Property` or `Properties`.
 - Global multi-theme palettes: `styles.DefineRootVars(vars)` / `styles.DefineTheme("ocean", vars)` attached via `ThemeDefs` (or compiled with `styles.CompileThemes(...)`), referenced with `styles.Var("surface", "#fff")`.
@@ -321,7 +321,7 @@ load := func() {
 }
 go load()
 ```
-`ctx` is the `*runtime.Context` available in components (`ctx.OnMount(func() { ... })` runs once on first mount; `ctx.Emit(name, payload)` dispatches a browser `CustomEvent("gox:" + name, { detail: payload })` on the next patch; `ctx.ClientEffect(js)` runs scoped browser JS on mount and calls any returned cleanup `() => ...` on unmount). Stop long loops when `ctx.ReqCtx.Done()` closes.
+`ctx` is the `*runtime.Context` available in components (`ctx.OnMount(func() { ... })` runs once on first mount; `ctx.Emit(name, payload)` dispatches a browser `CustomEvent("gox:" + name, { detail: payload })` on the next patch; `ctx.ClientEffect(js)` runs scoped browser JS on mount and calls any returned cleanup `() => ...` on unmount — constructor calls persist across re-renders until unmount). Add `data-gox-ignore` on any element whose DOM/attributes are driven by client JS so WebSocket morphing skips it. Delegated native events are `onClick`, `onSubmit`, `onInput`, `onChange`, `onKeyDown`, `onKeyUp`, `onFocus`, `onBlur`, `onPointerEnter`, `onPointerLeave`, `onMouseEnter`, and `onMouseLeave` (others emit `W039`). Stop long loops when `ctx.ReqCtx.Done()` closes.
 - Conditional CSS classes: `styles.Cx("btn", styles.If(active, "active"))`.
 - Multi-value `derived val, ok = fn()`, JSX fragments `<>...</>`, and nested `@go(...)` are supported.
 
@@ -350,7 +350,7 @@ go load()
 
 ## Common diagnostics
 
-E000 syntax error · E001 unknown alias/module · E002/E003 alias or CSS/relative path inside Go `import` · E030 `mod` name does not match the alias · E031 component not exported or not found · E033 missing required prop · E034 children inside a component without a `children runtime.Children` param · E038 bare text/`{expr}` inside `@go(...)` · E039 JSX inside `{expr}` · E040 `internal/` import without root `main.go` · W033 use `derived` · W034 img alt · W035 button type · W036 link/handler mismatch · W037 input label · W038 clickable div.
+E000 syntax error · E001 unknown alias/module · E002/E003 alias or CSS/relative path inside Go `import` · E030 `mod` name does not match the alias · E031 component not exported or not found · E033 missing required prop · E034 children inside a component without a `children runtime.Children` param · E038 bare text/`{expr}` inside `@go(...)` · E039 JSX inside `{expr}` · E040 `internal/` import without root `main.go` · W033 use `derived` · W034 img alt · W035 button type · W036 link/handler mismatch · W037 input label · W038 clickable div · W039 unsupported native event.
 
 ## Minimal complete app (single page)
 

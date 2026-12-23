@@ -40,7 +40,7 @@ Use the fields below for CSS declarations. Each accepts a string, and `Style.CSS
 | Margins | `Margin`, `MarginTop`, `MarginRight`, `MarginBottom`, `MarginLeft`, `ScrollMarginTop` |
 | Padding | `Padding`, `PaddingTop`, `PaddingRight`, `PaddingBottom`, `PaddingLeft` |
 | Borders | `Border`, `BorderTop`, `BorderRight`, `BorderBottom`, `BorderLeft`, `BorderColor`, `BorderCollapse`, `Radius` |
-| Color and effects | `Bg`, `BackgroundSize`, `BackgroundPosition`, `Color`, `Shadow`, `BackdropFilter`, `Filter`, `MixBlendMode`, `Opacity`, `ClipPath` |
+| Color and effects | `Bg`, `BackgroundSize`, `BackgroundPosition`, `Color`, `Shadow`, `BackdropFilter`, `Filter`, `MixBlendMode`, `Isolation`, `Opacity`, `ClipPath`, `MaskImage`, `WebkitMaskImage` |
 | SVG | `StrokeDasharray`, `StrokeDashoffset` |
 | Interaction | `Content`, `Cursor`, `PointerEvents`, `Visibility`, `UserSelect`, `Resize`, `Appearance`, `AccentColor`, `ListStyle` |
 | Outline | `Outline`, `OutlineColor`, `OutlineOffset` |
@@ -84,6 +84,8 @@ stickyHeader := styles.Style{
 | `Themes map[string]*Style` | `[data-theme="<name>"] .gx-... { ... }` |
 | `ThemeDefs []Theme` | Global `:root { ... }` / `[data-theme="<name>"] { ... }` variable palettes (deduplicated once per render pass) |
 | `ReducedMotion *Style` | `@media (prefers-reduced-motion: reduce) { .gx-... { ... } }` |
+| `MotionSafe *Style` | `@media (prefers-reduced-motion: no-preference) { .gx-... { ... } }` |
+| `ForcedColors *Style` | `@media (forced-colors: active) { .gx-... { ... } }` |
 | `Starting *Style` | `@starting-style { .gx-... { ... } }` (CSS entry transitions) |
 | `Exit *Style` | `.gx-...[data-gox-leaving], [data-gox-leaving] .gx-... { ... }` (exit animations before WebSocket DOM removal) |
 | `Property *CSSProperty` | One named `@property` rule |

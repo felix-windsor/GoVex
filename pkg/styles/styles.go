@@ -76,6 +76,7 @@ type Style struct {
 	BackdropFilter     string
 	Filter             string
 	MixBlendMode       string
+	Isolation          string
 	Opacity            string
 	Content            string
 	Cursor             string
@@ -119,6 +120,8 @@ type Style struct {
 	LetterSpacing       string
 	VerticalAlign       string
 	ClipPath            string
+	MaskImage           string
+	WebkitMaskImage     string
 	StrokeDasharray     string
 	StrokeDashoffset    string
 
@@ -139,6 +142,8 @@ type Style struct {
 	Disabled      *Style
 	Dark          *Style
 	ReducedMotion *Style
+	MotionSafe    *Style
+	ForcedColors  *Style
 	Starting      *Style
 	Exit          *Style
 
@@ -269,6 +274,7 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("backdrop-filter", s.BackdropFilter)
 	writeProp("filter", s.Filter)
 	writeProp("mix-blend-mode", s.MixBlendMode)
+	writeProp("isolation", s.Isolation)
 	writeProp("opacity", s.Opacity)
 	writeProp("content", s.Content)
 	writeProp("cursor", s.Cursor)
@@ -312,6 +318,8 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("letter-spacing", s.LetterSpacing)
 	writeProp("vertical-align", s.VerticalAlign)
 	writeProp("clip-path", s.ClipPath)
+	writeProp("mask-image", s.MaskImage)
+	writeProp("-webkit-mask-image", s.WebkitMaskImage)
 	writeProp("stroke-dasharray", s.StrokeDasharray)
 	writeProp("stroke-dashoffset", s.StrokeDashoffset)
 	writeProp("container-type", s.ContainerType)
@@ -363,6 +371,7 @@ func (s Style) HasRules() bool {
 	return s.Sm != nil || s.Md != nil || s.Lg != nil || s.Xl != nil ||
 		s.Hover != nil || s.Focus != nil || s.FocusVisible != nil || s.Active != nil ||
 		s.Disabled != nil || s.Dark != nil || s.ReducedMotion != nil ||
+		s.MotionSafe != nil || s.ForcedColors != nil ||
 		s.Starting != nil || s.Exit != nil ||
 		len(s.Rules) > 0 || len(s.Themes) > 0 || len(s.ThemeDefs) > 0 ||
 		len(s.Container) > 0 || len(s.Supports) > 0 ||

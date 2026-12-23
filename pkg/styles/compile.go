@@ -441,6 +441,10 @@ func emitStyle(rules []byte, classOffsets []int, ec emitCtx, sub *Style, visitin
 		rules, classOffsets = emitStyle(rules, classOffsets, next, sub.Lg, visiting)
 		next.atPrefix = ec.atPrefix + "@media (min-width: 1280px){"
 		rules, classOffsets = emitStyle(rules, classOffsets, next, sub.Xl, visiting)
+		next.atPrefix = ec.atPrefix + "@media (prefers-reduced-motion: no-preference){"
+		rules, classOffsets = emitStyle(rules, classOffsets, next, sub.MotionSafe, visiting)
+		next.atPrefix = ec.atPrefix + "@media (forced-colors: active){"
+		rules, classOffsets = emitStyle(rules, classOffsets, next, sub.ForcedColors, visiting)
 		next.hasMedia = ec.hasMedia
 		next.atPrefix = ec.atPrefix
 		next.atEnd = ec.atEnd
@@ -637,6 +641,8 @@ func (s Style) CompileClass() (string, string) {
 	}
 
 	rules, classOffsets = writeRule(rules, classOffsets, "@media (prefers-reduced-motion: reduce){", "", s.ReducedMotion, "}}\n")
+	rules, classOffsets = emitStyle(rules, classOffsets, emitCtx{atPrefix: "@media (prefers-reduced-motion: no-preference){", atEnd: "}}\n", depth: 1, hasMedia: true}, s.MotionSafe, visiting)
+	rules, classOffsets = emitStyle(rules, classOffsets, emitCtx{atPrefix: "@media (forced-colors: active){", atEnd: "}}\n", depth: 1, hasMedia: true}, s.ForcedColors, visiting)
 
 	if len(rules) == 0 {
 		return "", ""

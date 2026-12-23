@@ -12,7 +12,7 @@ import (
 )
 
 // Lint inspects a parsed .gox AST for non-fatal warnings (such as W033: stale derived state,
-// and W034-W038: HTML/router accessibility checks).
+// W034-W038: HTML/router accessibility checks, and W039: unsupported native DOM events).
 func Lint(file *parser.File, opts Options) diag.List {
 	if file == nil {
 		return nil
@@ -224,6 +224,27 @@ func lintElementA11y(el *parser.ElementNode, fileName string, fallbackLine int, 
 
 	var warnings diag.List
 
+	// W039: native on* event attribute not delegated by client.js
+	if !el.IsComponent {
+		for _, attr := range el.Attrs {
+			if !isUnsupportedNativeEventAttr(attr) {
+				continue
+			}
+			attrLine := attr.Line
+			if attrLine <= 0 {
+				attrLine = line
+			}
+			warnings = append(warnings, diag.Diagnostic{
+				File:     fileName,
+				Line:     attrLine,
+				Code:     "W039",
+				Severity: diag.Warning,
+				Message:  fmt.Sprintf("native event %q is not delegated by GoVex client.js and will never fire", attr.Name),
+				Hints:    []string{"supported native events: onClick, onSubmit, onInput, onChange, onKeyDown, onKeyUp, onFocus, onBlur, onPointerEnter, onPointerLeave, onMouseEnter, onMouseLeave"},
+			})
+		}
+	}
+
 	// W034: <img> requires alt (empty alt="" allowed for decorative images)
 	if !el.IsComponent && strings.EqualFold(el.Tag, "img") {
 		if !hasAttr(el, "alt") {
@@ -412,6 +433,34 @@ func lintElementA11y(el *parser.ElementNode, fileName string, fallbackLine int, 
 	}
 
 	return warnings
+}
+
+var supportedNativeEvents = map[string]bool{
+	"click":        true,
+	"submit":       true,
+	"input":        true,
+	"change":       true,
+	"keydown":      true,
+	"keyup":        true,
+	"focus":        true,
+	"blur":         true,
+	"pointerenter": true,
+	"pointerleave": true,
+	"mouseenter":   true,
+	"mouseleave":   true,
+}
+
+func isUnsupportedNativeEventAttr(attr parser.Attr) bool {
+	name := attr.Name
+	if len(name) <= 2 || !strings.EqualFold(name[:2], "on") {
+		return false
+	}
+	third := name[2]
+	isEventLike := (third >= 'A' && third <= 'Z') || attr.Kind == parser.AttrExpr || attr.Kind == parser.AttrJS
+	if !isEventLike {
+		return false
+	}
+	return !supportedNativeEvents[strings.ToLower(name[2:])]
 }
 
 func findAttr(el *parser.ElementNode, name string) (parser.Attr, bool) {

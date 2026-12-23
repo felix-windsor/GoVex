@@ -1,6 +1,9 @@
 package runtime
 
-import "testing"
+import (
+	"io"
+	"testing"
+)
 
 func TestContextEmitAndPop(t *testing.T) {
 	ctx := NewContext()
@@ -42,5 +45,90 @@ func TestContextClientEffectLifecycle(t *testing.T) {
 	ctx.BeginRender()
 	if rem := ctx.Effects(); len(rem) != 0 {
 		t.Fatalf("expected BeginRender to reset effects, got %+v", rem)
+	}
+}
+
+type noopComponent struct{}
+
+func (noopComponent) Render(w io.Writer) error { return nil }
+
+func TestContextMountClientEffectPersistenceAndOverride(t *testing.T) {
+	ctx := NewContext()
+
+	// Root constructor effects (registered before BeginRender).
+	ctx.ClientEffect(`root-mount`)
+	ctx.ClientEffectKey("shared", `root-shared-mount`)
+
+	// Render pass 1: mount a child component whose constructor registers effects.
+	ctx.BeginRender()
+	ctx.MountChild("card1", "sig1", func() Component {
+		ctx.ClientEffect(`child-mount`)
+		ctx.ClientEffectKey("anim", `child-anim-mount`)
+		return noopComponent{}
+	})
+	ctx.EndRender()
+
+	fx := ctx.Effects()
+	if len(fx) != 4 {
+		t.Fatalf("expected 4 persisted mount effects, got %+v", fx)
+	}
+	if fx[0].Key != "#mfx:0" || fx[0].Code != "root-mount" {
+		t.Fatalf("unexpected root mount effect: %+v", fx[0])
+	}
+	if fx[1].Key != "#fx:shared" || fx[1].Code != "root-shared-mount" {
+		t.Fatalf("unexpected root keyed mount effect: %+v", fx[1])
+	}
+	if fx[2].Key != "card1#mfx:0" || fx[2].Code != "child-mount" {
+		t.Fatalf("unexpected child mount effect: %+v", fx[2])
+	}
+	if fx[3].Key != "card1#fx:anim" || fx[3].Code != "child-anim-mount" {
+		t.Fatalf("unexpected child keyed mount effect: %+v", fx[3])
+	}
+
+	// Render pass 2: child is reused (constructor does NOT run again); mount effects persist,
+	// and a render-time ClientEffectKey with the same key overrides the mount effect.
+	ctx.BeginRender()
+	ctx.ClientEffectKey("shared", `root-shared-render`)
+	ctx.MountChild("card1", "sig1", func() Component {
+		t.Fatal("expected reused child not to re-run factory")
+		return noopComponent{}
+	})
+	ctx.EndRender()
+
+	fx = ctx.Effects()
+	if len(fx) != 4 {
+		t.Fatalf("expected 4 effects on pass 2, got %+v", fx)
+	}
+	if fx[1].Key != "#fx:shared" || fx[1].Code != "root-shared-render" {
+		t.Fatalf("expected render-time ClientEffectKey to override mount effect, got %+v", fx[1])
+	}
+	if fx[2].Key != "card1#mfx:0" || fx[3].Key != "card1#fx:anim" {
+		t.Fatalf("expected child mount effects to persist across re-render, got %+v", fx)
+	}
+
+	// Render pass 3: child is NOT rendered -> pruned in EndRender -> its mount effects are dropped.
+	ctx.BeginRender()
+	ctx.EndRender()
+
+	fx = ctx.Effects()
+	if len(fx) != 2 {
+		t.Fatalf("expected child mount effects pruned on unmount, got %+v", fx)
+	}
+	if fx[1].Key != "#fx:shared" || fx[1].Code != "root-shared-mount" {
+		t.Fatalf("expected mount effect restored when render override stops, got %+v", fx[1])
+	}
+
+	// Failed TryMountChild does not leak mount effects.
+	ctx.BeginRender()
+	if _, ok := ctx.TryMountChild("bad", "sig", func() (Component, bool) {
+		ctx.ClientEffect(`should-be-dropped`)
+		return nil, false
+	}); ok {
+		t.Fatal("expected TryMountChild to return ok=false")
+	}
+	ctx.EndRender()
+
+	if fx = ctx.Effects(); len(fx) != 2 {
+		t.Fatalf("expected failed TryMountChild effects dropped, got %+v", fx)
 	}
 }

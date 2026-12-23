@@ -199,6 +199,53 @@ func TestDeepNestingAndCycleSafety(t *testing.T) {
 	}
 }
 
+func TestIsolationMaskAndMediaRules(t *testing.T) {
+	s := Style{
+		Isolation:       "isolate",
+		MaskImage:       "radial-gradient(ellipse at center, black 40%, transparent 100%)",
+		WebkitMaskImage: "radial-gradient(ellipse at center, black 40%, transparent 100%)",
+		MotionSafe:      &Style{Animation: "pulse 2s infinite"},
+		ForcedColors:    &Style{Outline: "2px solid Highlight"},
+	}
+	if !s.HasRules() {
+		t.Fatal("expected HasRules() == true with MotionSafe/ForcedColors")
+	}
+	inline := s.CSS()
+	for _, want := range []string{
+		"isolation:isolate;",
+		"mask-image:radial-gradient(ellipse at center, black 40%, transparent 100%);",
+		"-webkit-mask-image:radial-gradient(ellipse at center, black 40%, transparent 100%);",
+	} {
+		if !strings.Contains(inline, want) {
+			t.Errorf("missing %q in inline CSS: %s", want, inline)
+		}
+	}
+	cls, css := s.CompileClass()
+	for _, want := range []string{
+		"@media (prefers-reduced-motion: no-preference){." + cls + "{animation:pulse 2s infinite;}}",
+		"@media (forced-colors: active){." + cls + "{outline:2px solid Highlight;}}",
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("missing %q in compiled CSS:\n%s", want, css)
+		}
+	}
+
+	// Merge preserves and overrides the new fields.
+	merged := s.Merge(Style{
+		Isolation:    "auto",
+		ForcedColors: &Style{BorderColor: "ButtonText"},
+	})
+	if merged.Isolation != "auto" || merged.MaskImage == "" || merged.WebkitMaskImage == "" {
+		t.Fatalf("unexpected merged fields: %+v", merged)
+	}
+	if merged.MotionSafe == nil || merged.MotionSafe.Animation != "pulse 2s infinite" {
+		t.Fatalf("expected MotionSafe preserved in Merge, got %+v", merged.MotionSafe)
+	}
+	if merged.ForcedColors == nil || merged.ForcedColors.Outline != "2px solid Highlight" || merged.ForcedColors.BorderColor != "ButtonText" {
+		t.Fatalf("expected ForcedColors merged, got %+v", merged.ForcedColors)
+	}
+}
+
 func TestMergeModernCSSFields(t *testing.T) {
 	base := Style{
 		AnimationTimeline: "scroll()",

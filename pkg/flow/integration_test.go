@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/pkg/flow"
-	"github.com/newoxanamerym/GoVex/pkg/router"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/flow"
+	"github.com/govex-go/govex/pkg/router"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 type funcComp struct {

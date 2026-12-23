@@ -8,8 +8,8 @@ import (
 	"strings"
 	"text/scanner"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/modfile"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 func formatGoX(path, src string) (string, error) {

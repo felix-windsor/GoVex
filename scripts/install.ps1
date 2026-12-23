@@ -14,7 +14,7 @@ if (-not $NoPathUpdate -and $env:GOVEX_NO_PATH_UPDATE -eq "1") {
     $NoPathUpdate = $true
 }
 
-$repo = "newoxanamerym/GoVex"
+$repo = "govex-go/govex"
 if ([string]::IsNullOrWhiteSpace($ReleaseBaseUrl)) {
     $ReleaseBaseUrl = "https://github.com/$repo/releases"
 }

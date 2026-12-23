@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // Controller exposes built-in mutation and batching primitives (`Ctrl` namespace)

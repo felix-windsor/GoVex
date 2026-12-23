@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 const (

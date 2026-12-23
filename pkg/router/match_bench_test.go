@@ -3,7 +3,7 @@ package router
 import (
 	"testing"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 var benchmarkMatchResult MatchResult

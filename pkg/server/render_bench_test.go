@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // benchListComp renders a list of rows; tick changes on every render so each

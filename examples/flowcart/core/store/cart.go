@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/pkg/flow"
+	"github.com/govex-go/govex/pkg/flow"
 )
 
 type Product struct {

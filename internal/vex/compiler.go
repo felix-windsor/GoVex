@@ -14,14 +14,14 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/modfile"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 const (
-	RuntimeImportPath = "github.com/newoxanamerym/GoVex/pkg/runtime"
-	RouterImportPath  = "github.com/newoxanamerym/GoVex/pkg/router"
+	RuntimeImportPath = "github.com/govex-go/govex/pkg/runtime"
+	RouterImportPath  = "github.com/govex-go/govex/pkg/router"
 )
 
 // ScanCache shares read-only module and package scans across workers in one

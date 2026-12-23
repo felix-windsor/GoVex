@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/parser"
-	goxrouter "github.com/newoxanamerym/GoVex/pkg/router"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/parser"
+	goxrouter "github.com/govex-go/govex/pkg/router"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 func (c *compiler) routerPkg() string {

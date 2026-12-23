@@ -9,8 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/newoxanamerym/GoVex/internal/vex"
-	"github.com/newoxanamerym/GoVex/internal/vex/clientjs"
+	"github.com/govex-go/govex/internal/vex"
+	"github.com/govex-go/govex/internal/vex/clientjs"
 )
 
 // translateClientJS translates the components to JavaScript and adds a file for each

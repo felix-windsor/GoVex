@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/modfile"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 func (s *Server) hover(uri string, line, char int) any {

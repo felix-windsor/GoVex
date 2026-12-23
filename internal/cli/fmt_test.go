@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 func TestFormatFilePreservesGoXSource(t *testing.T) {

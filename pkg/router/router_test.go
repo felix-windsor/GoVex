@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
-	"github.com/newoxanamerym/GoVex/pkg/styles"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/styles"
 )
 
 type testViewComp struct {

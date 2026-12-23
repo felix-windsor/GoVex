@@ -9,8 +9,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	goxrouter "github.com/newoxanamerym/GoVex/pkg/router"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrouter "github.com/govex-go/govex/pkg/router"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // ComponentFactory creates a fresh component instance bound to a runtime Context.

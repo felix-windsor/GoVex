@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 // Lint inspects a parsed .gox AST for non-fatal warnings (such as W033: stale derived state,

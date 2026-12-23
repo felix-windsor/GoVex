@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // applyParts rebuilds the page the way client.js does, counting in UTF-16 code units.

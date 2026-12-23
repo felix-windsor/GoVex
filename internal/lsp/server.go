@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 // Server is a lightweight, zero-dependency GoVex Language Server (LSP over JSON-RPC 2.0 stdio).

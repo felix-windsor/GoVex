@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // wsTestFrame is a frame written by the server side of a wsConn, as seen by a test client.

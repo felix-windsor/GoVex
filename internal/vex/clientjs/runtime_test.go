@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/vex/clientjs"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/internal/vex/clientjs"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // Every character goes through the helpers that change or trim text, and many random

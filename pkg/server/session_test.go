@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/pkg/flow"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/flow"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // panicTestComp registers its handlers under fixed IDs so a test can send events

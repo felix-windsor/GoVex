@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/pkg/flow"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/flow"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // sharedHandlerTestComp shows a shared flow next to private state that its "slow"

@@ -209,7 +209,7 @@ func Key(importPath, ctor string) string {
 // browser runs it. Every component gets its own file, because the same import name can
 // mean different packages in two .gox files. header is the first line.
 func Register(p Package, c Component, header string) string {
-	imports := []string{"\tgoxrt \"github.com/newoxanamerym/GoVex/pkg/runtime\"\n"}
+	imports := []string{"\tgoxrt \"github.com/govex-go/govex/pkg/runtime\"\n"}
 	for name, path := range c.Imports {
 		if name != "goxrt" {
 			imports = append(imports, fmt.Sprintf("\t%s %q\n", name, path))

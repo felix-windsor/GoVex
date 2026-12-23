@@ -45,7 +45,7 @@ import (
 	"testing"
 
 	rootpkg "__gox_internal__/gen/__app__"
-	"github.com/newoxanamerym/GoVex/pkg/server"
+	"github.com/govex-go/govex/pkg/server"
 )
 
 func TestRoutes(t *testing.T) {

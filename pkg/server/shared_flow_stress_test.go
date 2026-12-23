@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/pkg/flow"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/flow"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // stressComp mutates private state inside its handler, the exact state the #134

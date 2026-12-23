@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 // ExportOptions configures Export.

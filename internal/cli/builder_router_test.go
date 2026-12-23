@@ -8,7 +8,7 @@ import (
 	"runtime/debug"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 func copyExampleDir(t *testing.T, src, dst string) {

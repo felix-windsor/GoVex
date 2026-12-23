@@ -3,7 +3,7 @@ package lsp
 import (
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 func TestFilterIgnoredDiagnostics(t *testing.T) {

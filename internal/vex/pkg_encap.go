@@ -10,9 +10,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/modfile"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 // PackageGenPrefix returns the deterministic, collision-free sub-prefix under `gen/`

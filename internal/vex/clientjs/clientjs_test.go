@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/parser"
-	"github.com/newoxanamerym/GoVex/internal/vex"
-	"github.com/newoxanamerym/GoVex/internal/vex/clientjs"
+	"github.com/govex-go/govex/internal/parser"
+	"github.com/govex-go/govex/internal/vex"
+	"github.com/govex-go/govex/internal/vex/clientjs"
 )
 
 // project compiles testdata with Vex into a module of its own and translates it.
@@ -23,7 +23,7 @@ func project(t *testing.T) (dir string, pkgs []clientjs.Package) {
 		t.Fatal(err)
 	}
 	dir = t.TempDir()
-	write(t, filepath.Join(dir, "go.mod"), "module sample\n\ngo 1.22\n\nrequire github.com/newoxanamerym/GoVex v0.0.0\n\nreplace github.com/newoxanamerym/GoVex => "+filepath.ToSlash(root)+"\n")
+	write(t, filepath.Join(dir, "go.mod"), "module sample\n\ngo 1.22\n\nrequire github.com/govex-go/govex v0.0.0\n\nreplace github.com/govex-go/govex => "+filepath.ToSlash(root)+"\n")
 	theme, err := os.ReadFile("testdata/theme/theme.go")
 	if err != nil {
 		t.Fatal(err)
@@ -123,7 +123,7 @@ func replay(t *testing.T, node, dir string, pkgs []clientjs.Package, sessions in
 			fmt.Fprintf(&imports, "\tp%d %q\n", i, p.ImportPath)
 		}
 	}
-	for name, path := range map[string]string{"theme": "sample/theme", "styles": "github.com/newoxanamerym/GoVex/pkg/styles"} {
+	for name, path := range map[string]string{"theme": "sample/theme", "styles": "github.com/govex-go/govex/pkg/styles"} {
 		if strings.Contains(runs.String(), "style("+name+".") {
 			fmt.Fprintf(&imports, "\t%q\n", path)
 		}
@@ -189,7 +189,7 @@ func TestStep4ServerFuncChildAndJS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	write("go.mod", fmt.Sprintf("module step4test\n\ngo 1.24\n\nrequire github.com/newoxanamerym/GoVex v0.0.0\nreplace github.com/newoxanamerym/GoVex => %s\n", repo))
+	write("go.mod", fmt.Sprintf("module step4test\n\ngo 1.24\n\nrequire github.com/govex-go/govex v0.0.0\nreplace github.com/govex-go/govex => %s\n", repo))
 
 	goxSrc := `mod app
 

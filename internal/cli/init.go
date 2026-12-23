@@ -227,7 +227,7 @@ routes {
 			relPath: "core/theme/styles.go",
 			content: `package theme
 
-import goxstyles "github.com/newoxanamerym/GoVex/pkg/styles"
+import goxstyles "github.com/govex-go/govex/pkg/styles"
 
 // When splitting styles across files, use named fields like Home HomeStyles
 // in a theme.Set struct so pages can reuse field names without ambiguity.
@@ -649,7 +649,7 @@ import (
 
 	rootpkg "%s/.gox/gen/__app__"
 	"%s/server/api"
-	"github.com/newoxanamerym/GoVex/pkg/server"
+	"github.com/govex-go/govex/pkg/server"
 )
 
 //go:embed public
@@ -688,7 +688,7 @@ import (
 	"net/http"
 
 	"%s/server/services"
-	"github.com/newoxanamerym/GoVex/pkg/server"
+	"github.com/govex-go/govex/pkg/server"
 )
 
 // Register attaches custom HTTP API endpoints alongside GoVex routes.
@@ -740,7 +740,7 @@ var Btn = styles.Style{
 
 import (
 	"%s/server/services"
-	"github.com/newoxanamerym/GoVex/pkg/flow"
+	"github.com/govex-go/govex/pkg/flow"
 )
 
 type StatusState struct {
@@ -995,7 +995,7 @@ export component App() {
 			relPath: "README.md",
 			content: fmt.Sprintf(`# %s
 
-A reusable [GoVex](https://github.com/newoxanamerym/GoVex) extension package.
+A reusable [GoVex](https://github.com/govex-go/govex) extension package.
 
 ## Develop & Preview
 

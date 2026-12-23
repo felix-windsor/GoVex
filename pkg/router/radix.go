@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // Params holds extracted dynamic route parameters (e.g. "id" from "/projects/{id}").

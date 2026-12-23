@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 func (c *compiler) emitView(w *bytes.Buffer, node parser.Node) error {

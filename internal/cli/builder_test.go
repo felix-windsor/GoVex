@@ -345,7 +345,7 @@ export component App() {
 		t.Fatalf("read .gox/_auto/go.mod: %v", err)
 	}
 	goModStr := string(goModBytes)
-	if !strings.Contains(goModStr, "replace github.com/newoxanamerym/GoVex => ../_sdk") {
+	if !strings.Contains(goModStr, "replace github.com/govex-go/govex => ../_sdk") {
 		t.Fatalf("expected ../_sdk replace in .gox/_auto/go.mod, got:\n%s", goModStr)
 	}
 	if _, err := os.Stat(outBin); err != nil {
@@ -504,7 +504,7 @@ export component App() { return <div>ok</div> }
 		t.Fatalf("expected E006 error for virtual import in .go file")
 	}
 	msg := err.Error()
-	for _, want := range []string{"E006", "github.com/newoxanamerym/GoVex/pkg/runtime", "goxruntime"} {
+	for _, want := range []string{"E006", "github.com/govex-go/govex/pkg/runtime", "goxruntime"} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("expected %q in error:\n%s", want, msg)
 		}
@@ -724,7 +724,7 @@ func TestGoPackageImportingStylesWorksWithGoTooling(t *testing.T) {
 	}
 	if err := os.WriteFile(filepath.Join(stylesDir, "app.go"), []byte(`package styles
 
-import goxstyles "github.com/newoxanamerym/GoVex/pkg/styles"
+import goxstyles "github.com/govex-go/govex/pkg/styles"
 
 var Page = goxstyles.Style{
 	MinHeight: "100vh",
@@ -811,7 +811,7 @@ func TestAutoDirGoBuildIgnoresRootGoWork(t *testing.T) {
 	}
 	if err := os.WriteFile(filepath.Join(stylesDir, "app.go"), []byte(`package styles
 
-import goxstyles "github.com/newoxanamerym/GoVex/pkg/styles"
+import goxstyles "github.com/govex-go/govex/pkg/styles"
 
 var Page = goxstyles.Style{Padding: goxstyles.Px(16)}
 `), 0o644); err != nil {
@@ -861,7 +861,7 @@ func TestEmbeddedSDKFlowStandaloneBuild(t *testing.T) {
 	}
 	if err := os.WriteFile(filepath.Join(dir, "core", "store", "cart.go"), []byte(`package store
 
-import "github.com/newoxanamerym/GoVex/pkg/flow"
+import "github.com/govex-go/govex/pkg/flow"
 
 type CartState struct {
 	Items []string
@@ -1114,8 +1114,8 @@ export component App() {
 import (
 	"fmt"
 	corepkg "customapp/.gox/gen/core"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
-	"github.com/newoxanamerym/GoVex/pkg/server"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/server"
 )
 
 func main() {

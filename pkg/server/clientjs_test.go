@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 func TestClientJSBindsThisAndEvent(t *testing.T) {

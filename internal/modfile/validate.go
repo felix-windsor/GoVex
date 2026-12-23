@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 var reservedGoXKeys = map[string]string{

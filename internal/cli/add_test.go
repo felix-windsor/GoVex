@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 func TestParsePackageTarget(t *testing.T) {

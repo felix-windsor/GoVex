@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 func TestServerFuncRPCEndpoint(t *testing.T) {

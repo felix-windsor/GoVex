@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // fakeSession stands in for a live WebSocket session: OnUpdate queues callbacks

@@ -28,7 +28,7 @@ func TestInstallScriptsMetadata(t *testing.T) {
 		t.Fatalf("install.sh must use LF line endings")
 	}
 	for _, want := range []string{
-		"newoxanamerym/GoVex",
+		"govex-go/govex",
 		"checksums.txt",
 		"GOVEX_VERSION",
 		"GOVEX_INSTALL_DIR",
@@ -48,7 +48,7 @@ func TestInstallScriptsMetadata(t *testing.T) {
 		t.Fatalf("install.ps1 must use LF line endings")
 	}
 	for _, want := range []string{
-		"newoxanamerym/GoVex",
+		"govex-go/govex",
 		"govex-windows-amd64.exe",
 		"checksums.txt",
 		"GOVEX_VERSION",

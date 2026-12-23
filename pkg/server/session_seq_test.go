@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // These tests pin the seq/ack rules that client.js relies on when messages arrive

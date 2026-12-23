@@ -51,7 +51,7 @@ import (
     "strings"
     "testing"
 
-    goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+    goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 type promptStub struct {
@@ -148,7 +148,7 @@ import (
     "strings"
     "testing"
 
-    goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+    goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 func TestNumericBinds(t *testing.T) {
@@ -247,7 +247,7 @@ import (
     "strings"
     "testing"
 
-    goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+    goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 func TestHiddenBind(t *testing.T) {

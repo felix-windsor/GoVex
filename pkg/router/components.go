@@ -4,7 +4,7 @@ import (
 	"io"
 	"strings"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // LinkProps configures a <router.Link> anchor component.

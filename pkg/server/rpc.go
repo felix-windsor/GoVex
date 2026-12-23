@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 const (

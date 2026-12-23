@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 // An unused `from "ui" use { Btn }` must not leak its Go import into the generated

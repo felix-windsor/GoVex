@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 type viewportPayload struct {

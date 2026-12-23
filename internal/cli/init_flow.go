@@ -70,7 +70,7 @@ routes {
 			relPath: "core/store/tasks.go",
 			content: render(`package store
 
-import "github.com/newoxanamerym/GoVex/pkg/flow"
+import "github.com/govex-go/govex/pkg/flow"
 
 // Task is a single item in the shared task list.
 type Task struct {
@@ -165,7 +165,7 @@ var DoneCount = flow.Derived(Tasks, func(s TasksState) int {
 			relPath: "core/theme/styles.go",
 			content: `package theme
 
-import goxstyles "github.com/newoxanamerym/GoVex/pkg/styles"
+import goxstyles "github.com/govex-go/govex/pkg/styles"
 
 // Design tokens live in one Go package so .gox files stay readable.
 var (

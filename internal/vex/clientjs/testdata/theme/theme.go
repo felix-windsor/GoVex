@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/pkg/styles"
+	"github.com/govex-go/govex/pkg/styles"
 )
 
 var (

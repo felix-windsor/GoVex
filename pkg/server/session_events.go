@@ -1,6 +1,6 @@
 package server
 
-import goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+import goxrt "github.com/govex-go/govex/pkg/runtime"
 
 func (s *wsSession) recordAck(seq uint64) {
 	if seq == 0 {

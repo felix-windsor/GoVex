@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 //go:embed client.js

@@ -6,7 +6,7 @@ import (
     "strconv"
     "strings"
     "sample/theme"
-    "github.com/newoxanamerym/GoVex/pkg/styles"
+    "github.com/govex-go/govex/pkg/styles"
 )
 
 type Todo struct {

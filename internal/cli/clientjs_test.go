@@ -16,7 +16,7 @@ func TestExportClientJS(t *testing.T) {
 		"_mod.gox": "map {\n    root -> \"./core/App.gox\"\n    ui -> \"./core/ui/\"\n}\n",
 		"core/ui/Counter.gox": `mod ui
 
-import look "github.com/newoxanamerym/GoVex/pkg/styles"
+import look "github.com/govex-go/govex/pkg/styles"
 
 export component Counter() {
     state n = 0

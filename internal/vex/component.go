@@ -10,13 +10,13 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 func (c *compiler) hasRuntimeImport() bool {
 	for _, imp := range c.file.GoImports {
 		switch imp.Path {
-		case "govex/runtime", "govex/pkg/runtime", "gox/runtime", "gox/pkg/runtime", "github.com/newoxanamerym/GoVex/pkg/runtime":
+		case "govex/runtime", "govex/pkg/runtime", "gox/runtime", "gox/pkg/runtime", "github.com/govex-go/govex/pkg/runtime":
 			return true
 		}
 	}

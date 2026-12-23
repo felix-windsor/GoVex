@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/cli"
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	"github.com/newoxanamerym/GoVex/internal/parser"
-	"github.com/newoxanamerym/GoVex/internal/vex"
+	"github.com/govex-go/govex/internal/cli"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/modfile"
+	"github.com/govex-go/govex/internal/parser"
+	"github.com/govex-go/govex/internal/vex"
 )
 
 func (s *Server) publishDiagnostics(uri, text string, runGoCheck bool) {

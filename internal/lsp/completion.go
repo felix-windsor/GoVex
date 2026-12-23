@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	"github.com/newoxanamerym/GoVex/internal/parser"
-	"github.com/newoxanamerym/GoVex/internal/vex"
+	"github.com/govex-go/govex/internal/modfile"
+	"github.com/govex-go/govex/internal/parser"
+	"github.com/govex-go/govex/internal/vex"
 )
 
 func (s *Server) complete(uri string, line, char int) []completionItem {

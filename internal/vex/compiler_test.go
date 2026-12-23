@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/modfile"
-	goxparser "github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/modfile"
+	goxparser "github.com/govex-go/govex/internal/parser"
 )
 
 const taskBoardFixture = `mod tasks
@@ -1663,7 +1663,7 @@ export component App() {
 	}
 
 	for _, want := range []string{
-		`"github.com/newoxanamerym/GoVex/pkg/flow"`,
+		`"github.com/govex-go/govex/pkg/flow"`,
 		`cart := (cartDef).Use(ctx)`,
 		`__flow_count := (countDef).Use(ctx)`,
 		`count := __flow_count.Data`,

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 // registerSameModuleComponents registers components and routes in the current file and sibling .gox files in SourceDir.

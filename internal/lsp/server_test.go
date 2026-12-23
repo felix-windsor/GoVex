@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 func TestValidateDocumentDiagnostics(t *testing.T) {
@@ -172,7 +172,7 @@ export component App() {
 	if doc.Module != "App" {
 		t.Errorf("Module = %q, want App", doc.Module)
 	}
-	if !strings.Contains(doc.Code, `"github.com/newoxanamerym/GoVex/pkg/styles"`) {
+	if !strings.Contains(doc.Code, `"github.com/govex-go/govex/pkg/styles"`) {
 		t.Errorf("expected rewritten govex/pkg/styles import in shadow:\n%s", doc.Code)
 	}
 	if !strings.Contains(doc.Code, "count := 0") {
@@ -857,7 +857,7 @@ routes {
 	if strings.Count(doc.Code, "\n") != strings.Count(appSrc, "\n") {
 		t.Fatalf("shadow line count mismatch")
 	}
-	if !strings.Contains(doc.Code, `"github.com/newoxanamerym/GoVex/pkg/router"`) {
+	if !strings.Contains(doc.Code, `"github.com/govex-go/govex/pkg/router"`) {
 		t.Errorf("expected govex/router rewritten in shadow Go:\n%s", doc.Code)
 	}
 	if !strings.Contains(doc.Code, "_ = auth.RequireAdmin") {
@@ -1147,7 +1147,7 @@ export component App() {
 	if strings.Count(doc.Code, "\n") != strings.Count(src, "\n") {
 		t.Fatalf("shadow Go line count changed")
 	}
-	if !strings.Contains(doc.Code, `"github.com/newoxanamerym/GoVex/pkg/flow"`) {
+	if !strings.Contains(doc.Code, `"github.com/govex-go/govex/pkg/flow"`) {
 		t.Errorf("expected govex/flow import rewrite in shadow Go:\n%s", doc.Code)
 	}
 	if !strings.Contains(doc.Code, `cart := (store.Cart).Use(nil)`) {

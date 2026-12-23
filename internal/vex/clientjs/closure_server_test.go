@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/parser"
-	"github.com/newoxanamerym/GoVex/internal/vex"
-	"github.com/newoxanamerym/GoVex/internal/vex/clientjs"
+	"github.com/govex-go/govex/internal/parser"
+	"github.com/govex-go/govex/internal/vex"
+	"github.com/govex-go/govex/internal/vex/clientjs"
 )
 
 // A local closure that calls a server func becomes async; its callers must await it
@@ -30,7 +30,7 @@ func TestLocalClosureServerCallPropagatesAsync(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	write("go.mod", fmt.Sprintf("module closuretest\n\ngo 1.24\n\nrequire github.com/newoxanamerym/GoVex v0.0.0\nreplace github.com/newoxanamerym/GoVex => %s\n", repo))
+	write("go.mod", fmt.Sprintf("module closuretest\n\ngo 1.24\n\nrequire github.com/govex-go/govex v0.0.0\nreplace github.com/govex-go/govex => %s\n", repo))
 
 	goxSrc := `mod app
 

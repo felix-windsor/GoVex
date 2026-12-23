@@ -25,8 +25,8 @@ import (
 	"testing/fstest"
 	"time"
 
-	goxrouter "github.com/newoxanamerym/GoVex/pkg/router"
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrouter "github.com/govex-go/govex/pkg/router"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 type counterTestComp struct {

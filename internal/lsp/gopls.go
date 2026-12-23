@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/internal/cli"
+	"github.com/govex-go/govex/internal/cli"
 )
 
 type completionItem struct {

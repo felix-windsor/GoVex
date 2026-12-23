@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 // RunRemove implements `govex remove <alias> [dir]` and `govex pkg rm <alias> [dir]`.

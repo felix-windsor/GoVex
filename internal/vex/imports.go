@@ -6,11 +6,11 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 // ServerImportPath is the canonical Go import path for the GoX HTTP/WebSocket server.
-const ServerImportPath = "github.com/newoxanamerym/GoVex/pkg/server"
+const ServerImportPath = "github.com/govex-go/govex/pkg/server"
 
 type resolvedGoxImport struct {
 	Alias string
@@ -185,15 +185,15 @@ func (c *compiler) emitImports() {
 func ResolveBuiltinImport(path string) (string, bool) {
 	switch path {
 	case "govex/styles", "govex/pkg/styles":
-		return "github.com/newoxanamerym/GoVex/pkg/styles", true
+		return "github.com/govex-go/govex/pkg/styles", true
 	case "govex/runtime", "govex/pkg/runtime", "gox/runtime", "gox/pkg/runtime":
-		return "github.com/newoxanamerym/GoVex/pkg/runtime", true
+		return "github.com/govex-go/govex/pkg/runtime", true
 	case "govex/server", "govex/pkg/server", "gox/server", "gox/pkg/server":
-		return "github.com/newoxanamerym/GoVex/pkg/server", true
+		return "github.com/govex-go/govex/pkg/server", true
 	case "govex/router", "govex/pkg/router", "gox/router", "gox/pkg/router":
-		return "github.com/newoxanamerym/GoVex/pkg/router", true
+		return "github.com/govex-go/govex/pkg/router", true
 	case "govex/flow", "govex/pkg/flow", "gox/flow", "gox/pkg/flow":
-		return "github.com/newoxanamerym/GoVex/pkg/flow", true
+		return "github.com/govex-go/govex/pkg/flow", true
 	default:
 		return path, false
 	}

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/internal/modfile"
+	"github.com/govex-go/govex/internal/modfile"
 )
 
 func TestCompileFromExportDoesNotPanicOrEmitUnusedImport(t *testing.T) {

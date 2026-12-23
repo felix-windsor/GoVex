@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // requestRender asks the session worker for a render. It never blocks and may be

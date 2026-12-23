@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 // Parse parses the contents of a _mod.gox file and validates alias keys (E010-E013).

@@ -10,7 +10,7 @@ import (
 	"go/token"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
+	"github.com/govex-go/govex/internal/diag"
 )
 
 type parsedServerFunc struct {

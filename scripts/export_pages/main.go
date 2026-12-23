@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/newoxanamerym/GoVex/internal/cli"
+	"github.com/govex-go/govex/internal/cli"
 )
 
 func main() {

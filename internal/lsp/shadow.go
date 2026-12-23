@@ -281,7 +281,7 @@ func buildShadowGo(goxText string) shadowDoc {
 			line = reGoxStyleImp.ReplaceAllStringFunc(line, func(match string) string {
 				sub := reGoxStyleImp.FindStringSubmatch(match)
 				if len(sub) >= 3 {
-					return fmt.Sprintf(`"github.com/newoxanamerym/GoVex/pkg/%s"`, sub[2])
+					return fmt.Sprintf(`"github.com/govex-go/govex/pkg/%s"`, sub[2])
 				}
 				return match
 			})
@@ -418,7 +418,7 @@ func buildShadowGo(goxText string) shadowDoc {
 // Reuse the source's runtime import when present. Otherwise keep the synthetic
 // import on the package line so gopls positions still refer to the same lines.
 func shadowContextType(header []string, modLine int) string {
-	const runtimePath = "github.com/newoxanamerym/GoVex/pkg/runtime"
+	const runtimePath = "github.com/govex-go/govex/pkg/runtime"
 	file, _ := parser.ParseFile(token.NewFileSet(), "", strings.Join(header, "\n"), parser.ImportsOnly)
 	alias := "goxrt"
 	if file != nil {

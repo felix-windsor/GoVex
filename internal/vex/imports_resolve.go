@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/newoxanamerym/GoVex/internal/diag"
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/diag"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 // resolveCSSImport validates and resolves `.css` files in `from "<alias>" use "<file>.css"` (E004).

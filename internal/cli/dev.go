@@ -20,7 +20,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/newoxanamerym/GoVex/internal/parser"
+	"github.com/govex-go/govex/internal/parser"
 )
 
 // DevOptions configures `govex dev`.

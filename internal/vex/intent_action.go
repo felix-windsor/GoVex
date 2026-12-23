@@ -17,7 +17,7 @@ type intentAction struct {
 func (c *compiler) localIntentActions() map[string]map[string]intentAction {
 	flowImports := map[string]bool{}
 	for _, imp := range c.file.GoImports {
-		if imp.Path == "govex/flow" || imp.Path == "github.com/newoxanamerym/GoVex/pkg/flow" {
+		if imp.Path == "govex/flow" || imp.Path == "github.com/govex-go/govex/pkg/flow" {
 			alias := imp.Alias
 			if alias == "" {
 				alias = "flow"

@@ -99,7 +99,7 @@ func TestExtractGoExprStatementsUnclosedAndArrow(t *testing.T) {
 }
 
 func TestCompleteJSXTagSkipsAttributeMenuInsideExpr(t *testing.T) {
-	src := "mod App\nimport \"github.com/newoxanamerym/GoVex/pkg/router\"\nexport component Nav() {\n\treturn (<router.Link style={theme.} />)\n}\n"
+	src := "mod App\nimport \"github.com/govex-go/govex/pkg/router\"\nexport component Nav() {\n\treturn (<router.Link style={theme.} />)\n}\n"
 	lines := strings.Split(src, "\n")
 	col := strings.Index(lines[3], "theme.") + len("theme.")
 	if items, handled := completeJSXTag(src, lines, 3, col, nil); handled {

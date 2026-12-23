@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/newoxanamerym/GoVex/pkg/flow"
-	rt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/flow"
+	rt "github.com/govex-go/govex/pkg/runtime"
 )
 
 func TestFlowBindingIdentity(t *testing.T) {

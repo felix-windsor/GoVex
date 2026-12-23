@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPO="newoxanamerym/GoVex"
+REPO="govex-go/govex"
 RELEASE_BASE_URL="${GOVEX_RELEASE_BASE_URL:-https://github.com/${REPO}/releases}"
 VERSION="${GOVEX_VERSION:-}"
 INSTALL_DIR="${GOVEX_INSTALL_DIR:-}"

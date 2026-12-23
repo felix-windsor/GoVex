@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	goxrt "github.com/newoxanamerym/GoVex/pkg/runtime"
+	goxrt "github.com/govex-go/govex/pkg/runtime"
 )
 
 // Nav provides explicit, per-session navigation, route inspection, and document title helpers.

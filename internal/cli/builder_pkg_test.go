@@ -659,13 +659,13 @@ go 1.24.3
 require (
 	github.com/acme/shared "v1.10.0" // indirect
 	github.com/acme/only-indirect v0.3.0 // indirect
-	github.com/newoxanamerym/GoVex v0.2.0
+	github.com/govex-go/govex v0.2.0
 )
 
 replace example.com/leaked => ../relative-bad
 
 replace (
-	github.com/newoxanamerym/GoVex => ../fake-govex
+	github.com/govex-go/govex => ../fake-govex
 )
 `
 	if err := os.WriteFile(filepath.Join(extADir, "go.mod"), []byte(extAGoMod), 0o644); err != nil {
@@ -739,7 +739,7 @@ replace example.com/leaked2 => ./nope
 			t.Errorf("expected the first extension to supply the canonical module path, got:\n%s", got)
 		}
 	})
-	if count := strings.Count(got, "require github.com/newoxanamerym/GoVex "); count != 1 {
+	if count := strings.Count(got, "require github.com/govex-go/govex "); count != 1 {
 		t.Errorf("expected GoVex require once, got %d in:\n%s", count, got)
 	}
 	if count := strings.Count(got, "github.com/acme/shared "); count != 1 {

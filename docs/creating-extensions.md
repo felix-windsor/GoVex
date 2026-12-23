@@ -121,6 +121,16 @@ import "myui/toast" // rewritten to "github.com/acme/my-govex-ui/toast" by vex a
 
 Extension authors can also use their own `pkg.name` alias (e.g. `import "myui/toast"`) inside the extension's `.gox` files. Keep private Go helpers under `internal/` — Go and Vex (`E040`) enforce visibility normally.
 
+You can optionally set `go_import` inside `pkg { ... }` to choose a different short Go import prefix than `pkg.name` (when omitted, it defaults to `pkg.name`):
+
+```go
+pkg {
+    name      -> "my-govex-ui"
+    go_import -> "myui"
+    entry     -> "./entry.gox"
+}
+```
+
 ---
 
 ## 5. Test Locally Before Publishing

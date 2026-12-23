@@ -20,7 +20,7 @@ func (m *ModFile) GoModuleAliases() map[string]string {
 		if m.RootDir != "" {
 			rootClean = filepath.Clean(m.RootDir)
 		}
-		for alias := range m.Aliases {
+		for _, alias := range m.AliasNames() {
 			dir, err := m.Resolve(alias)
 			if err != nil || dir == "" {
 				continue
@@ -38,11 +38,16 @@ func (m *ModFile) GoModuleAliases() map[string]string {
 				continue
 			}
 			aliases[alias] = modPath
+			if goImp := strings.TrimSpace(pkgMF.Pkg.GoImport); goImp != "" && aliases[goImp] == "" {
+				if _, taken := m.Aliases[goImp]; !taken {
+					aliases[goImp] = modPath
+				}
+			}
 		}
-		if m.IsPackage() && m.Pkg.Name != "" && m.RootDir != "" {
-			if aliases[m.Pkg.Name] == "" {
+		if m.IsPackage() && m.RootDir != "" {
+			if goImp := m.Pkg.EffectiveGoImport(); goImp != "" && aliases[goImp] == "" {
 				if modPath := readGoModModulePath(filepath.Join(m.RootDir, "go.mod")); modPath != "" {
-					aliases[m.Pkg.Name] = modPath
+					aliases[goImp] = modPath
 				}
 			}
 		}

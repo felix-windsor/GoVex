@@ -53,10 +53,23 @@ func (e Entry) RemoveFrom(src string) string {
 
 // PkgMeta holds metadata for a reusable GoVex package declared via `pkg { ... }`.
 type PkgMeta struct {
-	Name     string
-	Entry    string
-	Line     int
-	EntryCol int
+	Name        string
+	Entry       string
+	GoImport    string
+	Line        int
+	EntryCol    int
+	GoImportCol int
+}
+
+// EffectiveGoImport returns GoImport when explicitly configured, falling back to Name.
+func (p *PkgMeta) EffectiveGoImport() string {
+	if p == nil {
+		return ""
+	}
+	if s := strings.TrimSpace(p.GoImport); s != "" {
+		return s
+	}
+	return strings.TrimSpace(p.Name)
 }
 
 // ModFile represents a parsed _mod.gox / _mods.gox configuration file.

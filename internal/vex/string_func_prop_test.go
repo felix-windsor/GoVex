@@ -38,3 +38,39 @@ export component Input(onInput func(string) = nil, onChange func(string) = nil) 
 		}
 	}
 }
+
+func TestLocalStringHandlerForwardsInputValue(t *testing.T) {
+	src := `mod app
+
+export component Search() {
+	state query = ""
+	handleInput := func(v string) { query = v }
+	var choose func(string) = func(value string) { query = value }
+	clear := func() {
+		nested := func() {
+			clear := func(s string) {}
+			clear("")
+		}
+		nested()
+	}
+	return (
+		<div>
+			<input type="text" aria-label="Search" onInput={handleInput} onChange={choose} />
+			<button type="button" onClick={clear}>Clear</button>
+		</div>
+	)
+}
+`
+	opts := DefaultOptions()
+	opts.SourceFile = "Search.gox"
+	out, err := CompileSource(src, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := string(out)
+	for _, call := range []string{"handleInput(__v)", "choose(__v)", "clear()"} {
+		if !strings.Contains(code, call) {
+			t.Fatalf("missing call %s in generated Go:\n%s", call, code)
+		}
+	}
+}

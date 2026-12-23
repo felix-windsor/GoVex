@@ -23,6 +23,61 @@ func (c *compiler) hasRuntimeImport() bool {
 	return false
 }
 
+// Only declarations in the component body are visible to the returned view.
+// A closure or block may introduce a handler with the same name in a nested scope.
+func (c *compiler) recordLocalStringHandlers(logic string) {
+	if !strings.Contains(logic, "func") {
+		return
+	}
+	expr, err := goparser.ParseExpr("func() {\n" + logic + "\n}")
+	if err != nil {
+		return // The normal compiler path reports syntax errors.
+	}
+	record := func(name *ast.Ident, typ *ast.FuncType) {
+		if name == nil || name.Name == "_" || typ.Params.NumFields() != 1 || typ.Results.NumFields() != 0 {
+			return
+		}
+		if id, ok := ast.Unparen(typ.Params.List[0].Type).(*ast.Ident); ok && id.Name == "string" {
+			c.stringFuncParams[name.Name] = true
+		}
+	}
+	body, ok := expr.(*ast.FuncLit)
+	if !ok {
+		return
+	}
+	for _, stmt := range body.Body.List {
+		switch decl := stmt.(type) {
+		case *ast.AssignStmt:
+			if decl.Tok != token.DEFINE || len(decl.Lhs) != len(decl.Rhs) {
+				continue
+			}
+			for i, rhs := range decl.Rhs {
+				if fn, ok := ast.Unparen(rhs).(*ast.FuncLit); ok {
+					name, _ := decl.Lhs[i].(*ast.Ident)
+					record(name, fn.Type)
+				}
+			}
+		case *ast.DeclStmt:
+			gen, ok := decl.Decl.(*ast.GenDecl)
+			if !ok || gen.Tok != token.VAR {
+				continue
+			}
+			for _, spec := range gen.Specs {
+				v := spec.(*ast.ValueSpec)
+				for i, name := range v.Names {
+					if typ, ok := v.Type.(*ast.FuncType); ok {
+						record(name, typ)
+					} else if i < len(v.Values) {
+						if fn, ok := ast.Unparen(v.Values[i]).(*ast.FuncLit); ok {
+							record(name, fn.Type)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 func (c *compiler) emitComponent(comp *parser.Component) error {
 	structName := comp.Name + "Component"
 	ctorName := "New" + comp.Name
@@ -49,6 +104,8 @@ func (c *compiler) emitComponent(comp *parser.Component) error {
 			}
 		}
 	}
+
+	c.recordLocalStringHandlers(comp.GoLogic)
 
 	// Component wrapper struct implementing goxrt.Component
 	fmt.Fprintf(&c.buf, "type %s struct {\n", structName)

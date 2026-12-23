@@ -604,7 +604,7 @@ func (c *compiler) emitAttr(w *bytes.Buffer, attr parser.Attr) error {
 			} else {
 				rawIdent := strings.TrimSpace(attr.Value)
 				if c.stringFuncParams[rawIdent] {
-					// func(string) prop: forward the browser's value argument, guarded against nil.
+					// func(string) handler: forward the browser's value argument, guarded against nil.
 					fmt.Fprintf(w, "\t\tctx.RegisterHandler(__evtID_%d, func(__args []any) { __v := \"\"; if len(__args) > 0 { if __s, ok := __args[0].(string); ok { __v = __s } }; if %s != nil { %s(__v) } })\n",
 						c.evtCounter, rawIdent, rawIdent)
 				} else {

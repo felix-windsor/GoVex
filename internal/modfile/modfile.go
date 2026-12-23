@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/govex-go/govex/internal/diag"
 )
@@ -66,6 +67,9 @@ type ModFile struct {
 	Aliases  map[string]string
 	Entries  []Entry
 	Warnings diag.List
+
+	goModOnce    sync.Once
+	goModAliases map[string]string
 }
 
 // IsPackage reports whether this _mod.gox declares a reusable package with an entry point.

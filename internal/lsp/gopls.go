@@ -394,7 +394,8 @@ func (c *goplsClient) sendRaw(v any) {
 
 // SyncShadow builds the line-preserving Go shadow file and syncs it to `gopls`.
 func (c *goplsClient) SyncShadow(goxPath, goxURI, goxText string) (string, shadowDoc, error) {
-	doc := buildShadowGo(goxText)
+	mf := findModFileUp(filepath.Dir(goxPath))
+	doc := buildShadowGoWithMod(goxText, mf)
 	pkgDir := sanitizePkgName(doc.Module)
 	sourcePath, err := filepath.Rel(filepath.Dir(c.workDir), goxPath)
 	if err != nil {

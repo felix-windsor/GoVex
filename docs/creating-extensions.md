@@ -110,6 +110,17 @@ from "my-govex-ui" use { Alert, Badge }
 
 Because Vex resolves imports per symbol, if a consumer only imports `Alert`, `Badge` and any unused files in your package are not compiled into their app.
 
+### Importing pure Go sub-packages via the extension alias
+
+`from "..." use { ... }` stays reserved for `.gox` components (and `.css` files), while pure Go sub-packages inside your extension use standard Go `import "..."`. When your extension declares a `go.mod` (e.g. `module github.com/acme/my-govex-ui`), consumers can import its Go packages directly through the alias in `_mod.gox` (including renamed aliases from `govex add ... --as ui`) without repeating the full module URL:
+
+```go
+from "myui" use { Alert, Badge }
+import "myui/toast" // rewritten to "github.com/acme/my-govex-ui/toast" by vex and LSP
+```
+
+Extension authors can also use their own `pkg.name` alias (e.g. `import "myui/toast"`) inside the extension's `.gox` files. Keep private Go helpers under `internal/` — Go and Vex (`E040`) enforce visibility normally.
+
 ---
 
 ## 5. Test Locally Before Publishing

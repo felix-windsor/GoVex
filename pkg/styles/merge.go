@@ -20,6 +20,7 @@ func (s Style) Merge(override Style) Style {
 		FlexShrink:     pick(s.FlexShrink, override.FlexShrink),
 		AlignSelf:      pick(s.AlignSelf, override.AlignSelf),
 		JustifySelf:    pick(s.JustifySelf, override.JustifySelf),
+		Order:          pick(s.Order, override.Order),
 		GridCols:       pick(s.GridCols, override.GridCols),
 
 		GridTemplateColumns: pick(s.GridTemplateColumns, override.GridTemplateColumns),
@@ -43,6 +44,11 @@ func (s Style) Merge(override Style) Style {
 		Overflow:            pick(s.Overflow, override.Overflow),
 		OverflowX:           pick(s.OverflowX, override.OverflowX),
 		OverflowY:           pick(s.OverflowY, override.OverflowY),
+		ScrollbarWidth:      pick(s.ScrollbarWidth, override.ScrollbarWidth),
+		ScrollbarColor:      pick(s.ScrollbarColor, override.ScrollbarColor),
+		ScrollbarGutter:     pick(s.ScrollbarGutter, override.ScrollbarGutter),
+		OverscrollBehavior:  pick(s.OverscrollBehavior, override.OverscrollBehavior),
+		ScrollBehavior:      pick(s.ScrollBehavior, override.ScrollBehavior),
 		BoxSizing:           pick(s.BoxSizing, override.BoxSizing),
 		ObjectFit:           pick(s.ObjectFit, override.ObjectFit),
 		AspectRatio:         pick(s.AspectRatio, override.AspectRatio),
@@ -58,6 +64,8 @@ func (s Style) Merge(override Style) Style {
 		PaddingBottom:       pick(s.PaddingBottom, override.PaddingBottom),
 		PaddingLeft:         pick(s.PaddingLeft, override.PaddingLeft),
 		Bg:                  pick(s.Bg, override.Bg),
+		BackgroundImage:     pick(s.BackgroundImage, override.BackgroundImage),
+		BackgroundRepeat:    pick(s.BackgroundRepeat, override.BackgroundRepeat),
 		BackgroundSize:      pick(s.BackgroundSize, override.BackgroundSize),
 		BackgroundPosition:  pick(s.BackgroundPosition, override.BackgroundPosition),
 		Color:               pick(s.Color, override.Color),
@@ -93,6 +101,8 @@ func (s Style) Merge(override Style) Style {
 		Perspective:         pick(s.Perspective, override.Perspective),
 		BackfaceVisibility:  pick(s.BackfaceVisibility, override.BackfaceVisibility),
 		Transition:          pick(s.Transition, override.Transition),
+		TransitionBehavior:  pick(s.TransitionBehavior, override.TransitionBehavior),
+		InterpolateSize:     pick(s.InterpolateSize, override.InterpolateSize),
 		Animation:           pick(s.Animation, override.Animation),
 		AnimationTimeline:   pick(s.AnimationTimeline, override.AnimationTimeline),
 		AnimationRange:      pick(s.AnimationRange, override.AnimationRange),
@@ -331,8 +341,8 @@ func cloneStyle(s *Style) *Style {
 	if len(cp.ThemeDefs) > 0 {
 		dst := make([]Theme, len(cp.ThemeDefs))
 		for i, th := range cp.ThemeDefs {
-			dst[i] = Theme{Name: th.Name}
-			if len(th.Vars) > 0 {
+			dst[i] = th
+			if th.Vars != nil {
 				vars := make(map[string]string, len(th.Vars))
 				for k, v := range th.Vars {
 					vars[k] = v
@@ -428,6 +438,9 @@ func mergeThemes(base, override []Theme) []Theme {
 			key = th.Name
 		}
 		if idx, exists := idxByKey[key]; exists {
+			if th.InterpolateSize != "" {
+				merged[idx].InterpolateSize = th.InterpolateSize
+			}
 			if len(th.Vars) > 0 {
 				if merged[idx].Vars == nil {
 					merged[idx].Vars = make(map[string]string, len(th.Vars))
@@ -446,7 +459,8 @@ func mergeThemes(base, override []Theme) []Theme {
 			}
 		}
 		idxByKey[key] = len(merged)
-		merged = append(merged, Theme{Name: th.Name, Vars: varsCopy})
+		th.Vars = varsCopy
+		merged = append(merged, th)
 	}
 	for _, th := range base {
 		add(th)

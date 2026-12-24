@@ -18,6 +18,7 @@ type Style struct {
 	FlexShrink     string
 	AlignSelf      string
 	JustifySelf    string
+	Order          string
 	GridCols       string
 
 	GridTemplateColumns string
@@ -34,19 +35,24 @@ type Style struct {
 	MaxHeight string
 
 	// Positioning, stacking and box model.
-	Position    string
-	Inset       string
-	Top         string
-	Right       string
-	Bottom      string
-	Left        string
-	ZIndex      string
-	Overflow    string
-	OverflowX   string
-	OverflowY   string
-	BoxSizing   string
-	ObjectFit   string
-	AspectRatio string
+	Position           string
+	Inset              string
+	Top                string
+	Right              string
+	Bottom             string
+	Left               string
+	ZIndex             string
+	Overflow           string
+	OverflowX          string
+	OverflowY          string
+	ScrollbarWidth     string
+	ScrollbarColor     string
+	ScrollbarGutter    string
+	OverscrollBehavior string
+	ScrollBehavior     string
+	BoxSizing          string
+	ObjectFit          string
+	AspectRatio        string
 
 	Margin          string
 	MarginTop       string
@@ -61,6 +67,8 @@ type Style struct {
 	PaddingLeft     string
 
 	Bg                 string
+	BackgroundImage    string
+	BackgroundRepeat   string
 	BackgroundSize     string
 	BackgroundPosition string
 	Color              string
@@ -96,6 +104,8 @@ type Style struct {
 	Perspective        string
 	BackfaceVisibility string
 	Transition         string
+	TransitionBehavior string
+	InterpolateSize    string
 	Animation          string
 	AnimationTimeline  string
 	AnimationRange     string
@@ -219,6 +229,7 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("flex-shrink", s.FlexShrink)
 	writeProp("align-self", s.AlignSelf)
 	writeProp("justify-self", s.JustifySelf)
+	writeProp("order", s.Order)
 	gridCols := s.GridCols
 	if s.GridTemplateColumns != "" {
 		gridCols = s.GridTemplateColumns
@@ -246,6 +257,11 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("overflow", s.Overflow)
 	writeProp("overflow-x", s.OverflowX)
 	writeProp("overflow-y", s.OverflowY)
+	writeProp("scrollbar-width", s.ScrollbarWidth)
+	writeProp("scrollbar-color", s.ScrollbarColor)
+	writeProp("scrollbar-gutter", s.ScrollbarGutter)
+	writeProp("overscroll-behavior", s.OverscrollBehavior)
+	writeProp("scroll-behavior", s.ScrollBehavior)
 	writeProp("box-sizing", s.BoxSizing)
 	writeProp("object-fit", s.ObjectFit)
 	writeProp("aspect-ratio", s.AspectRatio)
@@ -263,6 +279,8 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("padding-left", s.PaddingLeft)
 
 	writeProp("background", s.Bg)
+	writeProp("background-image", s.BackgroundImage)
+	writeProp("background-repeat", s.BackgroundRepeat)
 	writeProp("background-size", s.BackgroundSize)
 	writeProp("background-position", s.BackgroundPosition)
 	writeProp("color", s.Color)
@@ -298,6 +316,8 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("perspective", s.Perspective)
 	writeProp("backface-visibility", s.BackfaceVisibility)
 	writeProp("transition", s.Transition)
+	writeProp("transition-behavior", s.TransitionBehavior)
+	writeProp("interpolate-size", s.InterpolateSize)
 	writeProp("animation", s.Animation)
 	writeProp("animation-timeline", s.AnimationTimeline)
 	writeProp("animation-range", s.AnimationRange)

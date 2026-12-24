@@ -221,6 +221,9 @@ func (p CSSProperty) CSS() string {
 type Theme struct {
 	Name string
 	Vars map[string]string
+
+	// InterpolateSize sets a root-only CSS property independently of Vars.
+	InterpolateSize string
 }
 
 // DefineRootVars creates a `:root` CSS custom-property block.
@@ -254,14 +257,20 @@ func (t Theme) selector() (keyName, cssSel string, ok bool) {
 }
 
 // CSS serializes Theme into a deterministic `:root{...}` or `[data-theme="..."]{...}` rule.
-// Returns "" when the theme name is invalid or no valid variables are present.
+// Returns "" when the theme name is invalid or no valid declarations are present.
 func (t Theme) CSS() string {
 	_, cssSel, ok := t.selector()
-	if !ok || len(t.Vars) == 0 {
+	if !ok {
 		return ""
 	}
 	norm := make(map[string]string, len(t.Vars))
 	explicit := make(map[string]bool, len(t.Vars))
+	if cssSel == ":root" {
+		switch v := strings.TrimSpace(t.InterpolateSize); v {
+		case "allow-keywords", "numeric-only":
+			norm["interpolate-size"] = v
+		}
+	}
 	for rawK, rawV := range t.Vars {
 		k := strings.TrimSpace(rawK)
 		isExplicit := strings.HasPrefix(k, "--")

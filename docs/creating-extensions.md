@@ -202,3 +202,9 @@ Once your extension is tagged and published:
    govex add myui
    ```
 2. Share the repository in [GitHub Discussions](https://github.com/govex-go/govex/discussions) — we love helping contributors polish community extensions and featuring useful ones in the official GoVex documentation!
+
+You can also start from the official [`govex-go/extension-template`](https://github.com/govex-go/extension-template) repository and add the official badge to your `README.md`:
+
+```markdown
+[![Built for GoVex](https://img.shields.io/badge/Built%20for-GoVex-0057FF?style=flat-square)](https://github.com/govex-go/govex)
+```

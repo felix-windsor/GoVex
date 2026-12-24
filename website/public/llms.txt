@@ -254,6 +254,7 @@ export component ProjectDetail(nav *router.Nav, id string) {
 - Reserved `mod` names: `__app__` (root `_app.gox`) and `__route__` (standalone sub-router file). Do not use them in regular component files.
 - Extension preview: inside a `pkg { ... }` extension repo, `govex dev --preview <file.gox>` previews a `.gox` file directly without a separate `go.mod`.
 - Extension Go package imports: when a `pkg { ... }` extension declares a `go.mod`, both `vex` and the LSP rewrite `import "<alias>"` / `import "<alias>/<subpkg>"` (where `<alias>` is the `_mod.gox` alias or the extension's `pkg.go_import`, defaulting to `pkg.name`) to the extension's Go module path (`<module>` / `<module>/<subpkg>`). `from "..." use` stays for `.gox`/`.css` only.
+- Package registry: `govex search [query]` searches `https://govex-go.github.io/registry/index.json` (`govex-go/registry`), and `govex add <name>` / `govex add <name>@<version>` resolves short names to their repository URL (full URLs continue to work as before).
 - Layouts take no required props. Layout `state` survives navigation. Use `layout Main { ... }` (or `guard Fn { ... }`) to scope/nest a layout or guard around specific routes without adding a URL prefix (e.g. keeping `"/" -> Home` outside `Main`).
 
 ## Shared and global state: `flow` (package `pkg/flow`)

@@ -182,6 +182,23 @@ Verify that:
 
 ---
 
-## 7. Share with the Community
+## 7. Register in the Official Registry & Share
 
-Once your extension is published, share the repository in [GitHub Discussions](https://github.com/govex-go/govex/discussions) — we love helping contributors polish community extensions and featuring useful ones in the official GoVex documentation!
+Once your extension is tagged and published:
+
+1. **Register a short name** in [`govex-go/registry`](https://github.com/govex-go/registry) by opening a PR adding a single `packages/<name>.json` manifest:
+   ```json
+   {
+     "name": "myui",
+     "repo": "https://github.com/your-org/myui",
+     "description": "Short description of your GoVex extension",
+     "author": "your-github-handle",
+     "tags": ["ui", "components"]
+   }
+   ```
+   Once merged, anyone can discover and install your extension by short name:
+   ```bash
+   govex search myui
+   govex add myui
+   ```
+2. Share the repository in [GitHub Discussions](https://github.com/govex-go/govex/discussions) — we love helping contributors polish community extensions and featuring useful ones in the official GoVex documentation!

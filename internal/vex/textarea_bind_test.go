@@ -21,7 +21,7 @@ export component Form() {
 	if strings.Contains(out, `WriteAttr(w, "value"`) {
 		t.Fatalf("textarea bind must not emit value attribute:\n%s", out)
 	}
-	if !strings.Contains(out, `goxrt.WriteText(w, description)`) {
-		t.Fatalf("expected textarea bind to emit inner text via goxrt.WriteText(w, description):\n%s", out)
+	if !strings.Contains(out, `goxrt.WriteEscaped(w, description)`) {
+		t.Fatalf("expected textarea bind to emit inner text via goxrt.WriteEscaped(w, description):\n%s", out)
 	}
 }

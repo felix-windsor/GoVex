@@ -240,7 +240,7 @@ func (c *compiler) emitHTMLElement(w *bytes.Buffer, el *parser.ElementNode, comp
 				if isBind, _, _, err := parseBindAttr(attr.Name); isBind && err == nil {
 					varName := strings.TrimSpace(attr.Value)
 					if !c.boolStates[varName] {
-						fmt.Fprintf(w, "\t\tif err := goxrt.WriteText(w, %s); err != nil { return err }\n", varName)
+						fmt.Fprintf(w, "\t\tif err := goxrt.WriteEscaped(w, %s); err != nil { return err }\n", varName)
 					}
 					break
 				}
@@ -567,7 +567,7 @@ func (c *compiler) emitChildComponent(w *bytes.Buffer, el *parser.ElementNode) e
 				if isBind, _, _, err := parseBindAttr(attr.Name); isBind && err == nil {
 					varName := strings.TrimSpace(attr.Value)
 					if !c.boolStates[varName] {
-						fmt.Fprintf(w, "\t\tif err := goxrt.WriteText(w, %s); err != nil { return err }\n", varName)
+						fmt.Fprintf(w, "\t\tif err := goxrt.WriteEscaped(w, %s); err != nil { return err }\n", varName)
 					}
 					break
 				}

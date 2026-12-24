@@ -274,6 +274,29 @@ func TestCompileAtRulesCollectsNestedSubStyles(t *testing.T) {
 	}
 }
 
+func TestBackgroundClipAndWebkitTextFill(t *testing.T) {
+	s := Style{
+		Bg:                   "linear-gradient(90deg, #fbbf24, #fde68a)",
+		BackgroundClip:       "text",
+		WebkitBackgroundClip: "text",
+		WebkitTextFillColor:  "transparent",
+	}
+	inline := s.CSS()
+	for _, want := range []string{
+		"background-clip:text;",
+		"-webkit-background-clip:text;",
+		"-webkit-text-fill-color:transparent;",
+	} {
+		if !strings.Contains(inline, want) {
+			t.Errorf("missing %q in inline CSS: %s", want, inline)
+		}
+	}
+	merged := (Style{}).Merge(s)
+	if merged.BackgroundClip != "text" || merged.WebkitBackgroundClip != "text" || merged.WebkitTextFillColor != "transparent" {
+		t.Fatalf("unexpected merged gradient text fields: %+v", merged)
+	}
+}
+
 func TestMergeModernCSSFields(t *testing.T) {
 	base := Style{
 		AnimationTimeline: "scroll()",

@@ -40,7 +40,7 @@ Use the fields below for CSS declarations. Each accepts a string, and `Style.CSS
 | Margins | `Margin`, `MarginTop`, `MarginRight`, `MarginBottom`, `MarginLeft`, `ScrollMarginTop` |
 | Padding | `Padding`, `PaddingTop`, `PaddingRight`, `PaddingBottom`, `PaddingLeft` |
 | Borders | `Border`, `BorderTop`, `BorderRight`, `BorderBottom`, `BorderLeft`, `BorderColor`, `BorderCollapse`, `Radius` |
-| Color and effects | `Bg`, `BackgroundSize`, `BackgroundPosition`, `Color`, `Shadow`, `BackdropFilter`, `Filter`, `MixBlendMode`, `Isolation`, `Opacity`, `ClipPath`, `MaskImage`, `WebkitMaskImage` |
+| Color and effects | `Bg`, `BackgroundSize`, `BackgroundPosition`, `BackgroundClip`, `WebkitBackgroundClip`, `WebkitTextFillColor`, `Color`, `Shadow`, `BackdropFilter`, `Filter`, `MixBlendMode`, `Isolation`, `Opacity`, `ClipPath`, `MaskImage`, `WebkitMaskImage` |
 | SVG | `StrokeDasharray`, `StrokeDashoffset` |
 | Interaction | `Content`, `Cursor`, `PointerEvents`, `Visibility`, `UserSelect`, `Resize`, `Appearance`, `AccentColor`, `ListStyle` |
 | Outline | `Outline`, `OutlineColor`, `OutlineOffset` |

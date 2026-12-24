@@ -66,50 +66,53 @@ type Style struct {
 	PaddingBottom   string
 	PaddingLeft     string
 
-	Bg                 string
-	BackgroundImage    string
-	BackgroundRepeat   string
-	BackgroundSize     string
-	BackgroundPosition string
-	Color              string
-	Border             string
-	BorderTop          string
-	BorderRight        string
-	BorderBottom       string
-	BorderLeft         string
-	BorderColor        string
-	BorderCollapse     string
-	Radius             string
-	Shadow             string
-	BackdropFilter     string
-	Filter             string
-	MixBlendMode       string
-	Isolation          string
-	Opacity            string
-	Content            string
-	Cursor             string
-	PointerEvents      string
-	Visibility         string
-	UserSelect         string
-	Outline            string
-	OutlineColor       string
-	OutlineOffset      string
-	Resize             string
-	Appearance         string
-	AccentColor        string
-	ListStyle          string
-	Transform          string
-	TransformOrigin    string
-	TransformStyle     string
-	Perspective        string
-	BackfaceVisibility string
-	Transition         string
-	TransitionBehavior string
-	InterpolateSize    string
-	Animation          string
-	AnimationTimeline  string
-	AnimationRange     string
-	WillChange         string
+	Bg                   string
+	BackgroundImage      string
+	BackgroundRepeat     string
+	BackgroundSize       string
+	BackgroundPosition   string
+	BackgroundClip       string
+	WebkitBackgroundClip string
+	WebkitTextFillColor  string
+	Color                string
+	Border               string
+	BorderTop            string
+	BorderRight          string
+	BorderBottom         string
+	BorderLeft           string
+	BorderColor          string
+	BorderCollapse       string
+	Radius               string
+	Shadow               string
+	BackdropFilter       string
+	Filter               string
+	MixBlendMode         string
+	Isolation            string
+	Opacity              string
+	Content              string
+	Cursor               string
+	PointerEvents        string
+	Visibility           string
+	UserSelect           string
+	Outline              string
+	OutlineColor         string
+	OutlineOffset        string
+	Resize               string
+	Appearance           string
+	AccentColor          string
+	ListStyle            string
+	Transform            string
+	TransformOrigin      string
+	TransformStyle       string
+	Perspective          string
+	BackfaceVisibility   string
+	Transition           string
+	TransitionBehavior   string
+	InterpolateSize      string
+	Animation            string
+	AnimationTimeline    string
+	AnimationRange       string
+	WillChange           string
 
 	FontFamily          string
 	FontSize            string
@@ -283,6 +286,9 @@ func (s *Style) appendCSS(dst []byte) []byte {
 	writeProp("background-repeat", s.BackgroundRepeat)
 	writeProp("background-size", s.BackgroundSize)
 	writeProp("background-position", s.BackgroundPosition)
+	writeProp("background-clip", s.BackgroundClip)
+	writeProp("-webkit-background-clip", s.WebkitBackgroundClip)
+	writeProp("-webkit-text-fill-color", s.WebkitTextFillColor)
 	writeProp("color", s.Color)
 	writeProp("border", s.Border)
 	writeProp("border-top", s.BorderTop)

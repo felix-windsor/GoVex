@@ -319,7 +319,7 @@ go 1.22
 package theme
 
 import (
-    goxstyles "github.com/newoxanamerym/GoVex/pkg/styles"
+    goxstyles "github.com/govex-go/govex/pkg/styles"
 )
 
 var FadeIn = goxstyles.DefineKeyframes("fade-in", map[string]goxstyles.Style{
@@ -416,7 +416,7 @@ export component App() {
 
 ### 4. How GoVex resolves the SDK (no manual `replace` or `go mod tidy`)
 
-If your project has a root `go.mod` and a Go file imports `govex/styles` or `github.com/newoxanamerym/GoVex/pkg/...`, both `govex build` and `govex dev` set up the SDK even when you provide your own `main.go`.
+If your project has a root `go.mod` and a Go file imports `govex/styles` or `github.com/govex-go/govex/pkg/...`, both `govex build` and `govex dev` set up the SDK even when you provide your own `main.go`.
 
 1. GoVex extracts the SDK into `.gox/_sdk/` and generates the `govex` alias module in `.gox/_govex/`.
 2. GoVex writes a managed root `go.work` linking `.`, `./.gox/_sdk`, and `./.gox/_govex`. This lets `go build`, `go vet`, `go test`, and `gopls` resolve the imports offline.

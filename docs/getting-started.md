@@ -23,13 +23,13 @@ Download and verify the prebuilt binary from GitHub Releases automatically:
 **Linux / macOS:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/newoxanamerym/GoVex/master/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/govex-go/govex/master/scripts/install.sh | sh
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/newoxanamerym/GoVex/master/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/govex-go/govex/master/scripts/install.ps1 | iex
 ```
 
 You can pin a specific release with `GOVEX_VERSION` (e.g. `GOVEX_VERSION=v0.3.0`) or override the install path with `GOVEX_INSTALL_DIR`.
@@ -49,7 +49,7 @@ sudo mv govex-linux-amd64 /usr/local/bin/govex
 ### Option C: Build from Source
 
 ```bash
-git clone https://github.com/newoxanamerym/GoVex.git
+git clone https://github.com/govex-go/govex.git
 cd GoVex
 go build -trimpath -ldflags="-s -w" -o govex ./cmd/govex
 ```

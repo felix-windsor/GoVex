@@ -184,4 +184,4 @@ Verify that:
 
 ## 7. Share with the Community
 
-Once your extension is published, share the repository in [GitHub Discussions](https://github.com/newoxanamerym/GoVex/discussions) — we love helping contributors polish community extensions and featuring useful ones in the official GoVex documentation!
+Once your extension is published, share the repository in [GitHub Discussions](https://github.com/govex-go/govex/discussions) — we love helping contributors polish community extensions and featuring useful ones in the official GoVex documentation!

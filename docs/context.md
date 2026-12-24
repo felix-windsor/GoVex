@@ -86,12 +86,12 @@ if vp.IsMobile() {
 
 ## Passing `ctx` to Plain Go Helpers
 
-Inside `.gox` files, `ctx` is already in scope. If you extract a helper function into a plain `.go` file, import `github.com/newoxanamerym/GoVex/pkg/runtime` (or `"govex/runtime"` in `.gox`) and accept `ctx *runtime.Context`:
+Inside `.gox` files, `ctx` is already in scope. If you extract a helper function into a plain `.go` file, import `github.com/govex-go/govex/pkg/runtime` (or `"govex/runtime"` in `.gox`) and accept `ctx *runtime.Context`:
 
 ```go
 package helpers
 
-import "github.com/newoxanamerym/GoVex/pkg/runtime"
+import "github.com/govex-go/govex/pkg/runtime"
 
 func SyncTheme(ctx *runtime.Context, dark bool) {
     ctx.SetDark(dark)

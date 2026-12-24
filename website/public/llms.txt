@@ -2,7 +2,7 @@
 
 > GoVex is an experimental Go-first full-stack web UI framework. You write `.gox` files (Go + HTML-like JSX). The `vex` compiler turns them into plain Go, and `govex build` produces ONE binary. The Go server uses only the standard library (the repo's go.mod has no requires). There is no Node, no bundler and no hand-written JavaScript.
 
-Repo: https://github.com/newoxanamerym/GoVex  (module path: github.com/newoxanamerym/GoVex)
+Repo: https://github.com/govex-go/govex  (module path: github.com/govex-go/govex)
 Docs: docs/ in the repo (getting-started, syntax-and-imports, flow-state, context, routing, styling-and-responsive, testing-components, creating-extensions, editors, deployment, benchmarks, architecture).
 Status: young (v0.2.x), the API still moves. When this file and the compiler disagree, trust `govex check` and the repo docs.
 
@@ -28,7 +28,7 @@ my-app/
     store/*.go            plain Go: flows, data access, business logic
 ```
 
-Minimum routed app = `go.mod` + `_mod.gox` (aliases for the folders you use) + `_app.gox` + one layout + one page. `public/` may be empty. `go.mod` needs only `module <name>` and `go 1.22`: do NOT add a `require` for GoVex, the toolchain supplies it (`import "github.com/newoxanamerym/GoVex/pkg/flow"` in your own Go files just works).
+Minimum routed app = `go.mod` + `_mod.gox` (aliases for the folders you use) + `_app.gox` + one layout + one page. `public/` may be empty. `go.mod` needs only `module <name>` and `go 1.22`: do NOT add a `require` for GoVex, the toolchain supplies it (`import "github.com/govex-go/govex/pkg/flow"` in your own Go files just works).
 Plain Go packages for stores/helpers can live anywhere in your module (conventionally `core/store`, `core/theme`).
 
 Templates: `govex init my-app` (routed, default), `--template minimal` (single `core/App.gox`), `--template flow` (routed + a `pkg/flow` store), `--template fullstack` (custom `main.go` + `server/`), `--template ext` (reusable `pkg { ... }` extension with `examples/playground.gox`).
@@ -105,7 +105,7 @@ Using a component: `<Card title="Hi" count={3} />`. Props are the Go parameters,
 3. **Never write to `state` from your own goroutine.** Use `ctx.Update(func() { ... })` (see Background work).
 4. **`import` is for Go packages only.** GoX components/CSS go through `from "alias" use ...`. Relative paths or aliases in `import` are errors (E002/E003).
 5. **Every `<button>` needs `type="button"|"submit"|"reset"` (W035); every `<img>` needs `alt` (W034); every `<input>/<select>/<textarea>` needs a label (a wrapping `<label>Name <input .../></label>`, a `<label for=id>`, `aria-label`, or `title`; W037).** Use `<button>` for clicks, not `<div onClick>` (W038).
-6. **`{expr}` is HTML-escaped.** To output markup you trust (e.g. Markdown you rendered), return `runtime.HTML` from `github.com/newoxanamerym/GoVex/pkg/runtime`. Never wrap user input in it.
+6. **`{expr}` is HTML-escaped.** To output markup you trust (e.g. Markdown you rendered), return `runtime.HTML` from `github.com/govex-go/govex/pkg/runtime`. Never wrap user input in it.
 7. In a list, give repeated components a `key` when they hold their own state.
 8. The root component of a minimal app must be named `App` with zero parameters.
 
@@ -263,7 +263,7 @@ Plain Go store, defined once, bound in components with `flow name = expr`:
 ```go
 package store
 
-import "github.com/newoxanamerym/GoVex/pkg/flow"
+import "github.com/govex-go/govex/pkg/flow"
 
 type Task struct { ID int; Title string; Done bool }
 type State struct { Tasks []Task; NextID int }

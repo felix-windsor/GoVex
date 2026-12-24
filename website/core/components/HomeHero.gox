@@ -38,7 +38,7 @@ export component HomeHero() {
 						</div>
 						<wire-log rows="2"></wire-log>
 					</div>
-					<p class="static-note" style={theme.StaticNote}>This is the static copy of the site, so the examples do not answer. <a href="https://github.com/newoxanamerym/GoVex/tree/master/website">Run it from a clone</a> to use them.</p>
+					<p class="static-note" style={theme.StaticNote}>This is the static copy of the site, so the examples do not answer. <a href="https://github.com/govex-go/govex/tree/master/website">Run it from a clone</a> to use them.</p>
 				</div>
 			</section>
 		</div>

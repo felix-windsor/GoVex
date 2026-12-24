@@ -54,9 +54,9 @@ export component ContributeModal(onClose func()) {
 						</li>
 					</ol>
 					<div style={theme.MacActions}>
-						<router.Link to="https://github.com/newoxanamerym/GoVex/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22" style={theme.Btn}>Browse issues<i class="ic ic-arrow-right" aria-hidden="true"></i></router.Link>
-						<router.Link to="https://github.com/newoxanamerym/GoVex" style={theme.BtnQuiet}>Star on GitHub</router.Link>
-						<router.Link to="https://github.com/newoxanamerym/GoVex/discussions" style={theme.BtnQuiet}>Discussions</router.Link>
+						<router.Link to="https://github.com/govex-go/govex/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22" style={theme.Btn}>Browse issues<i class="ic ic-arrow-right" aria-hidden="true"></i></router.Link>
+						<router.Link to="https://github.com/govex-go/govex" style={theme.BtnQuiet}>Star on GitHub</router.Link>
+						<router.Link to="https://github.com/govex-go/govex/discussions" style={theme.BtnQuiet}>Discussions</router.Link>
 					</div>
 				</div>
 			</div>

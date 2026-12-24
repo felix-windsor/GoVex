@@ -43,7 +43,7 @@ export component Example(nav *router.Nav, slug string) {
                 <div style={theme.ExampleBody}>
                     <div style={theme.ExampleSide}>
                         <Stage key={example.Slug} slug={example.Slug} />
-                        <p class="static-note" style={theme.StaticNote}>This is the static copy of the site, so the example does not answer. <a href="https://github.com/newoxanamerym/GoVex/tree/master/website">Run it from a clone</a> to use it.</p>
+                        <p class="static-note" style={theme.StaticNote}>This is the static copy of the site, so the example does not answer. <a href="https://github.com/govex-go/govex/tree/master/website">Run it from a clone</a> to use it.</p>
                         <section style={theme.WireBox}>
                             <h2>Between browser and server<span class="wire-note">Measured in this tab</span></h2>
                             <wire-log rows="4"></wire-log>

@@ -207,6 +207,10 @@ var ToastStyle = styles.Style{
 
 ### Multi-Theme Palettes (`:root`, `[data-theme="..."]`, and `styles.Var`)
 
+Use `Order` for item ordering, `BackgroundImage` and `BackgroundRepeat` for backgrounds, and `TransitionBehavior` and `InterpolateSize` for transitions. Scroll containers support `ScrollbarWidth`, `ScrollbarColor`, `ScrollbarGutter`, `OverscrollBehavior` and `ScrollBehavior`.
+
+To opt into intrinsic size transitions globally, set `root.InterpolateSize = "allow-keywords"` on the theme returned by `styles.DefineRootVars` before adding it to `ThemeDefs`. Only `allow-keywords` and `numeric-only` are emitted on `:root`. Named themes ignore this field. A key called `interpolate-size` in the variables map still defines `--interpolate-size`.
+
 Define global CSS custom-property themes and reference them with `styles.Var(...)`. Attach them to a root style via `ThemeDefs` (or serialize them with `styles.CompileThemes(...)`), and override individual styles per theme via `Themes`:
 
 ```go

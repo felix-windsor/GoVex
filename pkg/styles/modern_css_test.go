@@ -394,3 +394,49 @@ func TestAdvancedAnimationAndSVGProps(t *testing.T) {
 		t.Fatalf("unexpected Merge() result: %+v", merged)
 	}
 }
+
+func TestModernStyleFields(t *testing.T) {
+	s := Style{
+		Order: "1", BackgroundImage: "url(icon.svg)", BackgroundRepeat: "no-repeat",
+		TransitionBehavior: "allow-discrete", InterpolateSize: "allow-keywords",
+		ScrollbarWidth: "thin", ScrollbarColor: "blue white", ScrollbarGutter: "stable",
+		OverscrollBehavior: "contain", ScrollBehavior: "smooth",
+	}
+	want := "order:1;scrollbar-width:thin;scrollbar-color:blue white;scrollbar-gutter:stable;" +
+		"overscroll-behavior:contain;scroll-behavior:smooth;background-image:url(icon.svg);" +
+		"background-repeat:no-repeat;transition-behavior:allow-discrete;interpolate-size:allow-keywords;"
+	for _, style := range []Style{s, s.Merge(Style{}), (Style{}).Merge(s)} {
+		if got := style.CSS(); got != want {
+			t.Fatalf("CSS() = %q, want %q", got, want)
+		}
+	}
+	if got := s.Merge(Style{Order: "2"}).CSS(); !strings.HasPrefix(got, "order:2;") {
+		t.Fatalf("order override missing in %q", got)
+	}
+}
+
+func TestRootInterpolateSize(t *testing.T) {
+	root := DefineRootVars(map[string]string{"interpolate-size": "token"})
+	root.InterpolateSize = "allow-keywords"
+	if got := root.CSS(); got != ":root{--interpolate-size:token;interpolate-size:allow-keywords;}\n" {
+		t.Fatalf("custom property collision: %q", got)
+	}
+	base := Style{ThemeDefs: []Theme{root}}
+	override := Theme{InterpolateSize: "numeric-only"}
+	if got := override.CSS(); got != ":root{interpolate-size:numeric-only;}\n" {
+		t.Fatalf("standalone root declaration: %q", got)
+	}
+	merged := base.Merge(Style{ThemeDefs: []Theme{override}})
+	if got := merged.ThemeDefs[0].CSS(); got != ":root{--interpolate-size:token;interpolate-size:numeric-only;}\n" {
+		t.Fatalf("merged root: %q", got)
+	}
+	for _, th := range []Theme{
+		{Name: "ocean", InterpolateSize: "allow-keywords"},
+		{InterpolateSize: "unknown"},
+		{InterpolateSize: "allow-keywords;color:red"},
+	} {
+		if got := th.CSS(); got != "" {
+			t.Fatalf("unexpected declaration: %q", got)
+		}
+	}
+}

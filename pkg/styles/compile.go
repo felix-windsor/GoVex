@@ -724,15 +724,16 @@ func (s Style) CompileAtRules() (keys []string, rules []string) {
 // CompileAtRulesIfMissing compiles attached @property, theme, and @keyframes rules,
 // skipping any rule whose key already satisfies has(key).
 func (s Style) CompileAtRulesIfMissing(has func(key string) bool) (keys []string, rules []string) {
+	hasSub := s.hasNestedSubStyles()
 	hasProps := s.Property != nil || len(s.Properties) > 0
 	hasThemes := len(s.ThemeDefs) > 0
 	hasFrames := s.Keyframe != nil || len(s.Keyframes) > 0
-	if !hasProps && !hasThemes && !hasFrames {
+	if !hasProps && !hasThemes && !hasFrames && !hasSub {
 		return nil, nil
 	}
 
 	// Fast path for a single keyframe rule (common case).
-	if !hasProps && !hasThemes {
+	if !hasProps && !hasThemes && !hasSub {
 		frames := s.keyframeRules()
 		if len(frames) == 1 {
 			name := strings.TrimSpace(frames[0].Name)
@@ -752,8 +753,8 @@ func (s Style) CompileAtRulesIfMissing(has func(key string) bool) (keys []string
 	}
 
 	seen := make(map[string]bool)
-	if hasProps {
-		for _, p := range s.propertyRules() {
+	emitProps := func(st *Style) {
+		for _, p := range st.propertyRules() {
 			name := strings.TrimSpace(p.Name)
 			if name == "" {
 				continue
@@ -775,8 +776,8 @@ func (s Style) CompileAtRulesIfMissing(has func(key string) bool) (keys []string
 			rules = append(rules, css)
 		}
 	}
-	if hasThemes {
-		for _, th := range s.ThemeDefs {
+	emitThemes := func(st *Style) {
+		for _, th := range st.ThemeDefs {
 			keyName, _, ok := th.selector()
 			if !ok {
 				continue
@@ -798,8 +799,8 @@ func (s Style) CompileAtRulesIfMissing(has func(key string) bool) (keys []string
 			rules = append(rules, css)
 		}
 	}
-	if hasFrames {
-		for _, kf := range s.keyframeRules() {
+	emitFrames := func(st *Style) {
+		for _, kf := range st.keyframeRules() {
 			name := strings.TrimSpace(kf.Name)
 			if name == "" {
 				continue
@@ -821,7 +822,61 @@ func (s Style) CompileAtRulesIfMissing(has func(key string) bool) (keys []string
 			rules = append(rules, css)
 		}
 	}
+
+	if !hasSub {
+		if hasProps {
+			emitProps(&s)
+		}
+		if hasThemes {
+			emitThemes(&s)
+		}
+		if hasFrames {
+			emitFrames(&s)
+		}
+		return keys, rules
+	}
+
+	visited := make(map[*Style]bool)
+	var walk func(st *Style)
+	walk = func(st *Style) {
+		if st == nil || visited[st] {
+			return
+		}
+		visited[st] = true
+		if st.Property != nil || len(st.Properties) > 0 {
+			emitProps(st)
+		}
+		if len(st.ThemeDefs) > 0 {
+			emitThemes(st)
+		}
+		if st.Keyframe != nil || len(st.Keyframes) > 0 {
+			emitFrames(st)
+		}
+		for _, sub := range []*Style{
+			st.Sm, st.Md, st.Lg, st.Xl,
+			st.Hover, st.Focus, st.FocusVisible, st.Active, st.Disabled,
+			st.Dark, st.ReducedMotion, st.MotionSafe, st.ForcedColors,
+			st.Starting, st.Exit,
+		} {
+			walk(sub)
+		}
+		for _, m := range []map[string]*Style{st.Rules, st.Themes, st.Container, st.Supports} {
+			for _, sub := range m {
+				walk(sub)
+			}
+		}
+	}
+	walk(&s)
 	return keys, rules
+}
+
+func (s Style) hasNestedSubStyles() bool {
+	return s.Sm != nil || s.Md != nil || s.Lg != nil || s.Xl != nil ||
+		s.Hover != nil || s.Focus != nil || s.FocusVisible != nil || s.Active != nil ||
+		s.Disabled != nil || s.Dark != nil || s.ReducedMotion != nil ||
+		s.MotionSafe != nil || s.ForcedColors != nil ||
+		s.Starting != nil || s.Exit != nil ||
+		len(s.Rules) > 0 || len(s.Themes) > 0 || len(s.Container) > 0 || len(s.Supports) > 0
 }
 
 // appendContainerQuery appends the @container query for a Container map key.

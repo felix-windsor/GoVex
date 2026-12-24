@@ -256,6 +256,24 @@ func TestIsolationMaskAndMediaRules(t *testing.T) {
 	}
 }
 
+func TestCompileAtRulesCollectsNestedSubStyles(t *testing.T) {
+	fade := DefineKeyframes("rmFade", map[string]Style{
+		"from": {Opacity: "0"},
+		"to":   {Opacity: "1"},
+	})
+	s := Style{
+		Color: "inherit",
+		ReducedMotion: &Style{
+			Animation: "rmFade 0.2s ease both",
+			Keyframes: []Keyframes{fade},
+		},
+	}
+	keys, rules := s.CompileAtRules()
+	if len(keys) != 1 || keys[0] != "@keyframes rmFade" || !strings.Contains(rules[0], "@keyframes rmFade") {
+		t.Fatalf("expected @keyframes rmFade collected from ReducedMotion, got keys=%v rules=%v", keys, rules)
+	}
+}
+
 func TestMergeModernCSSFields(t *testing.T) {
 	base := Style{
 		AnimationTimeline: "scroll()",

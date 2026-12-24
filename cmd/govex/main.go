@@ -532,6 +532,10 @@ func runBuild(dir, outBin string, port int, clientJS, allowLocalExt bool) error 
 			name += ".exe"
 		}
 		outBin = filepath.Join("dist", name)
+	} else if !filepath.IsAbs(outBin) {
+		if absOut, absErr := filepath.Abs(outBin); absErr == nil {
+			outBin = absOut
+		}
 	}
 	stats, err := b.Build(outBin, false)
 	if err != nil {

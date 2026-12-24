@@ -217,11 +217,15 @@ func (c *compiler) emitHTMLElement(w *bytes.Buffer, el *parser.ElementNode, comp
 		fmt.Fprintf(w, "\t\tif err := goxrt.WriteClassAndStyle(w, ctx, %s, %s); err != nil { return err }\n", classExpr, styleExpr)
 		c.endLine(w, startLine)
 	} else {
+		prevInTextarea := c.inTextareaBind
+		c.inTextareaBind = strings.EqualFold(el.Tag, "textarea")
 		for _, attr := range el.Attrs {
 			if err := c.emitAttr(w, attr); err != nil {
+				c.inTextareaBind = prevInTextarea
 				return err
 			}
 		}
+		c.inTextareaBind = prevInTextarea
 	}
 
 	if el.SelfClosing {
@@ -230,6 +234,19 @@ func (c *compiler) emitHTMLElement(w *bytes.Buffer, el *parser.ElementNode, comp
 	}
 
 	w.WriteString("\t\tif _, err := io.WriteString(w, \">\"); err != nil { return err }\n")
+	if strings.EqualFold(el.Tag, "textarea") && len(el.Children) == 0 {
+		for _, attr := range el.Attrs {
+			if attr.Kind == parser.AttrExpr {
+				if isBind, _, _, err := parseBindAttr(attr.Name); isBind && err == nil {
+					varName := strings.TrimSpace(attr.Value)
+					if !c.boolStates[varName] {
+						fmt.Fprintf(w, "\t\tif err := goxrt.WriteText(w, %s); err != nil { return err }\n", varName)
+					}
+					break
+				}
+			}
+		}
+	}
 	for _, ch := range el.Children {
 		if err := c.emitView(w, ch); err != nil {
 			return err
@@ -544,6 +561,19 @@ func (c *compiler) emitChildComponent(w *bytes.Buffer, el *parser.ElementNode) e
 		}
 	}
 	w.WriteString("\t\tif _, err := io.WriteString(w, \">\"); err != nil { return err }\n")
+	if strings.EqualFold(el.Tag, "textarea") && len(el.Children) == 0 {
+		for _, attr := range el.Attrs {
+			if attr.Kind == parser.AttrExpr {
+				if isBind, _, _, err := parseBindAttr(attr.Name); isBind && err == nil {
+					varName := strings.TrimSpace(attr.Value)
+					if !c.boolStates[varName] {
+						fmt.Fprintf(w, "\t\tif err := goxrt.WriteText(w, %s); err != nil { return err }\n", varName)
+					}
+					break
+				}
+			}
+		}
+	}
 	for _, ch := range el.Children {
 		if err := c.emitView(w, ch); err != nil {
 			return err
@@ -594,7 +624,7 @@ func (c *compiler) emitAttr(w *bytes.Buffer, attr parser.Attr) error {
 			}
 			if c.boolStates[varName] {
 				fmt.Fprintf(w, "\t\tif %s { if _, err := io.WriteString(w, \" checked\"); err != nil { return err } }\n", varName)
-			} else {
+			} else if !c.inTextareaBind {
 				fmt.Fprintf(w, "\t\tif err := goxrt.WriteAttr(w, \"value\", %s); err != nil { return err }\n", varName)
 			}
 			c.endLine(w, attr.Line)

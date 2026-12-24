@@ -116,6 +116,12 @@ func run(args []string) int {
 			return 1
 		}
 
+	case "search":
+		if err := cli.RunSearch(args[1:]); err != nil {
+			cli.PrintBuildError("Search Error", err)
+			return 1
+		}
+
 	case "remove", "pkg":
 		if args[0] == "pkg" {
 			if len(args) < 2 || args[1] != "rm" {
@@ -199,7 +205,8 @@ Usage:
   govex doctor [dir]                               Diagnose local environment and project setup
   govex build [dir] [-o <binary>] [--port 3000] [--client-js] [--allow-local-ext] Compile .gox files with Vex and build a single native binary
   govex export [dir] [--out dist] [--base /subpath] [--client-js] [--force] Export the app's pages as a static site (GitHub Pages, Netlify, ...)
-  govex add <url[@version]> [--as <alias>] [dir]   Install a GoVex package into .gox/pkg/ and record it in _mod.gox / _mod.lock
+  govex add <name|url[@version]> [--as <alias>] [dir] Install a GoVex package into .gox/pkg/ and record it in _mod.gox / _mod.lock
+  govex search [query]                             Search packages in the GoVex registry
   govex remove <alias> [dir]                      Remove a package and its unused dependencies
   govex pkg rm <alias> [dir]                      Alias for govex remove
   govex install [dir]                              Restore packages from _mod.lock into .gox/pkg/

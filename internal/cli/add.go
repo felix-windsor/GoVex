@@ -83,7 +83,11 @@ func RunAdd(args []string) error {
 		return err
 	}
 
-	pt, err := parsePackageTargetWithOptions(opts.Target, opts.AllowInsecureHTTP)
+	targetSpec, _, err := resolveRegistryTarget(opts.Target)
+	if err != nil {
+		return err
+	}
+	pt, err := parsePackageTargetWithOptions(targetSpec, opts.AllowInsecureHTTP)
 	if err != nil {
 		return err
 	}

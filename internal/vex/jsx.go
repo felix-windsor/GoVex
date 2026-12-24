@@ -228,7 +228,7 @@ func (c *compiler) emitHTMLElement(w *bytes.Buffer, el *parser.ElementNode, comp
 		c.inTextareaBind = prevInTextarea
 	}
 
-	if el.SelfClosing {
+	if el.SelfClosing && isHTMLVoidElement(el.Tag) {
 		w.WriteString("\t\tif _, err := io.WriteString(w, \" />\"); err != nil { return err }\n")
 		return nil
 	}
@@ -254,6 +254,15 @@ func (c *compiler) emitHTMLElement(w *bytes.Buffer, el *parser.ElementNode, comp
 	}
 	fmt.Fprintf(w, "\t\tif _, err := io.WriteString(w, %q); err != nil { return err }\n", "</"+el.Tag+">")
 	return nil
+}
+
+func isHTMLVoidElement(tag string) bool {
+	switch strings.ToLower(tag) {
+	case "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr":
+		return true
+	default:
+		return false
+	}
 }
 
 // emitChildComponent renders a child GoX component tag like `<Header title="..." />`, `<ui.Header ... />`,

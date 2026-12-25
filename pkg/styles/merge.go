@@ -170,51 +170,10 @@ func (s Style) Merge(override Style) Style {
 	if len(s.ThemeDefs) > 0 || len(override.ThemeDefs) > 0 {
 		out.ThemeDefs = mergeThemes(s.ThemeDefs, override.ThemeDefs)
 	}
-	// Merge overlapping selectors directly; cloning them first would discard a copy.
-	if len(s.Rules) > 0 || len(override.Rules) > 0 {
-		out.Rules = make(map[string]*Style, len(s.Rules)+len(override.Rules))
-		for k, v := range s.Rules {
-			out.Rules[k] = mergeStylePtr(v, override.Rules[k])
-		}
-		for k, v := range override.Rules {
-			if _, exists := s.Rules[k]; !exists {
-				out.Rules[k] = mergeStylePtr(nil, v)
-			}
-		}
-	}
-	if len(s.Themes) > 0 || len(override.Themes) > 0 {
-		out.Themes = make(map[string]*Style, len(s.Themes)+len(override.Themes))
-		for k, v := range s.Themes {
-			out.Themes[k] = mergeStylePtr(v, override.Themes[k])
-		}
-		for k, v := range override.Themes {
-			if _, exists := s.Themes[k]; !exists {
-				out.Themes[k] = mergeStylePtr(nil, v)
-			}
-		}
-	}
-	if len(s.Container) > 0 || len(override.Container) > 0 {
-		out.Container = make(map[string]*Style, len(s.Container)+len(override.Container))
-		for k, v := range s.Container {
-			out.Container[k] = mergeStylePtr(v, override.Container[k])
-		}
-		for k, v := range override.Container {
-			if _, exists := s.Container[k]; !exists {
-				out.Container[k] = mergeStylePtr(nil, v)
-			}
-		}
-	}
-	if len(s.Supports) > 0 || len(override.Supports) > 0 {
-		out.Supports = make(map[string]*Style, len(s.Supports)+len(override.Supports))
-		for k, v := range s.Supports {
-			out.Supports[k] = mergeStylePtr(v, override.Supports[k])
-		}
-		for k, v := range override.Supports {
-			if _, exists := s.Supports[k]; !exists {
-				out.Supports[k] = mergeStylePtr(nil, v)
-			}
-		}
-	}
+	out.Rules = mergeStyleMap(s.Rules, override.Rules)
+	out.Themes = mergeStyleMap(s.Themes, override.Themes)
+	out.Container = mergeStyleMap(s.Container, override.Container)
+	out.Supports = mergeStyleMap(s.Supports, override.Supports)
 	if len(s.Extra) > 0 || len(override.Extra) > 0 {
 		out.Extra = make(map[string]string, len(s.Extra)+len(override.Extra))
 		for k, v := range s.Extra {
@@ -226,6 +185,53 @@ func (s Style) Merge(override Style) Style {
 	}
 	return out
 }
+
+// mergeStyleMap gives each selector a distinct Style without allocating
+// one object per selector. Bound the size of each batch so keeping one
+// pointer from a large map does not retain the entire map's styles.
+func mergeStyleMap(base, override map[string]*Style) map[string]*Style {
+	size := len(base)
+	for k := range override {
+		if _, exists := base[k]; !exists {
+			size++
+		}
+	}
+	if size == 0 && base == nil && override == nil {
+		return nil
+	}
+	result := make(map[string]*Style, size)
+	var batch []Style
+	add := func(k string, a, b *Style) {
+		if a == nil && b == nil {
+			result[k] = nil
+			return
+		}
+		if len(batch) == 0 {
+			batch = make([]Style, min(9, size-len(result)))
+		}
+		dst := &batch[0]
+		batch = batch[1:]
+		switch {
+		case a == nil:
+			cloneStyleInto(dst, b)
+		case b == nil:
+			cloneStyleInto(dst, a)
+		default:
+			*dst = a.Merge(*b)
+		}
+		result[k] = dst
+	}
+	for k, a := range base {
+		add(k, a, override[k])
+	}
+	for k, b := range override {
+		if _, exists := base[k]; !exists {
+			add(k, nil, b)
+		}
+	}
+	return result
+}
+
 func mergeStylePtr(a, b *Style) *Style {
 	if a == nil && b == nil {
 		return nil
@@ -249,7 +255,13 @@ func cloneStyle(s *Style) *Style {
 	if s == nil {
 		return nil
 	}
-	cp := *s
+	cp := new(Style)
+	cloneStyleInto(cp, s)
+	return cp
+}
+
+func cloneStyleInto(cp, s *Style) {
+	*cp = *s
 	// Pointer sub-styles: responsive breakpoints, pseudo-states, dark mode, etc.
 	if cp.Sm != nil {
 		cp.Sm = cloneStyle(cp.Sm)
@@ -304,36 +316,11 @@ func cloneStyle(s *Style) *Style {
 		kf := cloneKeyframes(*cp.Keyframe)
 		cp.Keyframe = &kf
 	}
-	// Maps of sub-styles.
-	if len(cp.Rules) > 0 {
-		m := make(map[string]*Style, len(cp.Rules))
-		for k, v := range cp.Rules {
-			m[k] = cloneStyle(v)
-		}
-		cp.Rules = m
-	}
-	if len(cp.Themes) > 0 {
-		m := make(map[string]*Style, len(cp.Themes))
-		for k, v := range cp.Themes {
-			m[k] = cloneStyle(v)
-		}
-		cp.Themes = m
-	}
-	if len(cp.Container) > 0 {
-		m := make(map[string]*Style, len(cp.Container))
-		for k, v := range cp.Container {
-			m[k] = cloneStyle(v)
-		}
-		cp.Container = m
-	}
-	if len(cp.Supports) > 0 {
-		m := make(map[string]*Style, len(cp.Supports))
-		for k, v := range cp.Supports {
-			m[k] = cloneStyle(v)
-		}
-		cp.Supports = m
-	}
-	if len(cp.Extra) > 0 {
+	cp.Rules = mergeStyleMap(cp.Rules, nil)
+	cp.Themes = mergeStyleMap(cp.Themes, nil)
+	cp.Container = mergeStyleMap(cp.Container, nil)
+	cp.Supports = mergeStyleMap(cp.Supports, nil)
+	if cp.Extra != nil {
 		m := make(map[string]string, len(cp.Extra))
 		for k, v := range cp.Extra {
 			m[k] = v
@@ -367,7 +354,6 @@ func cloneStyle(s *Style) *Style {
 		}
 		cp.Keyframes = dst
 	}
-	return &cp
 }
 
 // cloneKeyframes duplicates a Keyframes value, deep-copying its Steps map and

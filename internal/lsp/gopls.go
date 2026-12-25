@@ -21,14 +21,15 @@ import (
 )
 
 type completionItem struct {
-	Label            string `json:"label"`
-	Kind             int    `json:"kind,omitempty"`
-	Detail           string `json:"detail,omitempty"`
-	Documentation    string `json:"documentation,omitempty"`
-	InsertText       string `json:"insertText,omitempty"`
-	InsertTextFormat int    `json:"insertTextFormat,omitempty"`
-	FilterText       string `json:"filterText,omitempty"`
-	SortText         string `json:"sortText,omitempty"`
+	Label               string     `json:"label"`
+	Kind                int        `json:"kind,omitempty"`
+	Detail              string     `json:"detail,omitempty"`
+	Documentation       string     `json:"documentation,omitempty"`
+	InsertText          string     `json:"insertText,omitempty"`
+	InsertTextFormat    int        `json:"insertTextFormat,omitempty"`
+	FilterText          string     `json:"filterText,omitempty"`
+	SortText            string     `json:"sortText,omitempty"`
+	AdditionalTextEdits []textEdit `json:"additionalTextEdits,omitempty"`
 }
 
 // findGopls locates the `gopls` binary in PATH, GOPATH/bin, or ~/go/bin.

@@ -289,6 +289,7 @@ go run ./cmd/govex dev website
 | Guide | Read it for |
 | --- | --- |
 | [Getting Started](docs/getting-started.md) | Installing, the commands and project layout |
+| [Security Notes](docs/security-notes.md) | Escaping, URL sanitization, raw sinks, and WebSocket origin policy |
 | [Syntax and Imports](docs/syntax-and-imports.md) | Everything you can write in a `.gox` file, and what each error means |
 | [State](docs/flow-state.md) | Stores, shared state, actions and undo |
 | [Context (`ctx`)](docs/context.md) | Async updates, dark mode, viewport and browser effects |

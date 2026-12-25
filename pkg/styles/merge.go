@@ -1,5 +1,10 @@
 package styles
 
+import (
+	"maps"
+	"slices"
+)
+
 // Merge returns a new Style combining s with non-empty fields from override (Flutter copyWith-style).
 func (s Style) Merge(override Style) Style {
 	pick := func(a, b string) string {
@@ -347,14 +352,7 @@ func cloneStyleInto(cp, s *Style) {
 	if len(cp.ThemeDefs) > 0 {
 		dst := make([]Theme, len(cp.ThemeDefs))
 		for i, th := range cp.ThemeDefs {
-			dst[i] = th
-			if th.Vars != nil {
-				vars := make(map[string]string, len(th.Vars))
-				for k, v := range th.Vars {
-					vars[k] = v
-				}
-				dst[i].Vars = vars
-			}
+			dst[i] = cloneTheme(th)
 		}
 		cp.ThemeDefs = dst
 	}
@@ -434,6 +432,15 @@ func mergeProperties(base, override []CSSProperty) []CSSProperty {
 	return merged
 }
 
+func cloneTheme(th Theme) Theme {
+	th.Vars = maps.Clone(th.Vars)
+	th.Keyframes = slices.Clone(th.Keyframes)
+	for i, kf := range th.Keyframes {
+		th.Keyframes[i] = cloneKeyframes(kf)
+	}
+	return th
+}
+
 func mergeThemes(base, override []Theme) []Theme {
 	merged := make([]Theme, 0, len(base)+len(override))
 	idxByKey := make(map[string]int, len(base)+len(override))
@@ -443,6 +450,9 @@ func mergeThemes(base, override []Theme) []Theme {
 			key = th.Name
 		}
 		if idx, exists := idxByKey[key]; exists {
+			if len(th.Keyframes) > 0 {
+				merged[idx].Keyframes = mergeKeyframes(merged[idx].Keyframes, th.Keyframes)
+			}
 			if th.InterpolateSize != "" {
 				merged[idx].InterpolateSize = th.InterpolateSize
 			}
@@ -456,16 +466,8 @@ func mergeThemes(base, override []Theme) []Theme {
 			}
 			return
 		}
-		var varsCopy map[string]string
-		if len(th.Vars) > 0 {
-			varsCopy = make(map[string]string, len(th.Vars))
-			for k, v := range th.Vars {
-				varsCopy[k] = v
-			}
-		}
 		idxByKey[key] = len(merged)
-		th.Vars = varsCopy
-		merged = append(merged, th)
+		merged = append(merged, cloneTheme(th))
 	}
 	for _, th := range base {
 		add(th)

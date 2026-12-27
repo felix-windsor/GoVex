@@ -349,19 +349,19 @@ func cloneStyleInto(cp, s *Style) {
 		cp.Extra = m
 	}
 	// Slices of rules with interior references.
-	if len(cp.ThemeDefs) > 0 {
+	if cp.ThemeDefs != nil {
 		dst := make([]Theme, len(cp.ThemeDefs))
 		for i, th := range cp.ThemeDefs {
 			dst[i] = cloneTheme(th)
 		}
 		cp.ThemeDefs = dst
 	}
-	if len(cp.Properties) > 0 {
+	if cp.Properties != nil {
 		dst := make([]CSSProperty, len(cp.Properties))
 		copy(dst, cp.Properties)
 		cp.Properties = dst
 	}
-	if len(cp.Keyframes) > 0 {
+	if cp.Keyframes != nil {
 		dst := make([]Keyframes, len(cp.Keyframes))
 		for i, kf := range cp.Keyframes {
 			dst[i] = cloneKeyframes(kf)

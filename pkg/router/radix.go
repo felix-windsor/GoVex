@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -525,9 +526,9 @@ func paramsSignature(p Params) string {
 		if i > 0 {
 			b.WriteByte('&')
 		}
-		b.WriteString(k)
+		b.WriteString(url.QueryEscape(k))
 		b.WriteByte('=')
-		b.WriteString(p[k])
+		b.WriteString(url.QueryEscape(p[k]))
 	}
 	return b.String()
 }

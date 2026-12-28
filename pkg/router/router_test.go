@@ -358,3 +358,36 @@ func TestNavIsExactAndFragments(t *testing.T) {
 		}
 	}
 }
+
+func TestNavigationWithSeparatorsInParams(t *testing.T) {
+	tree := NewTree()
+	mounts := 0
+	err := tree.Add("/{a}/{b}", func(_ *goxrt.Context, nav *Nav, p Params) (goxrt.Component, bool) {
+		mounts++
+		nav.SetTitle(p["b"])
+		return &testViewComp{fn: func(w io.Writer) error {
+			_, err := io.WriteString(w, p["b"])
+			return err
+		}}, true
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Both parameter sets used to serialize as a=x&b=y&b=z.
+	h, err := MountTestRouter(tree, "/x/y&b=z", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := h.Navigate("/x&b=y/z"); err != nil {
+		t.Fatal(err)
+	}
+	if h.RenderedHTML() != "z" || h.Title() != "z" {
+		t.Fatalf("stale page after navigation: html=%q title=%q", h.RenderedHTML(), h.Title())
+	}
+	if err := h.Render(); err != nil {
+		t.Fatal(err)
+	}
+	if mounts != 2 {
+		t.Fatalf("expected one mount per parameter set, got %d", mounts)
+	}
+}

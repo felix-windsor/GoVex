@@ -264,6 +264,23 @@ func TestLinkActiveRequiresRoutePath(t *testing.T) {
 	}
 }
 
+func TestNavQueryKeepsValidPairsAroundInvalidEscape(t *testing.T) {
+	ctx := goxrt.NewContext()
+	ctx.SetLocation("/search", "tag=one&broken=%zz&tag=two&view=grid")
+	nav := Use(ctx)
+
+	if got := nav.Query("view"); got != "grid" {
+		t.Fatalf("Query(view) = %q, want grid", got)
+	}
+	values := nav.QueryValues()
+	if got := values["tag"]; len(got) != 2 || got[0] != "one" || got[1] != "two" {
+		t.Fatalf("tag values = %q, want [one two]", got)
+	}
+	if values.Has("broken") {
+		t.Fatal("malformed pair was retained")
+	}
+}
+
 func TestNavLinkAndOutlet(t *testing.T) {
 	ctx := goxrt.NewContext()
 	ctx.SetLocation("/projects/42", "tab=settings")

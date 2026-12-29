@@ -193,7 +193,7 @@ Available `*router.Nav` methods:
 - `Go(target string)`: Push a new route into browser history and re-render. A full `http://` or `https://` address on another site opens that site instead.
 - `Replace(target string)`: Replace the current history entry and re-render.
 - `Path() string`: Normalized current route path.
-- `Query(key string) string` / `QueryValues() url.Values`: Current URL query parameters.
+- `Query(key string) string` / `QueryValues() url.Values`: Current URL query parameters. As with Go’s `url.URL.Query`, malformed pairs are skipped and valid pairs are retained.
 - `IsActive(target string) bool`: Matches `"/"` strictly and other targets by exact path or subpath (`target + "/..."`).
 - `SetTitle(title string)`: Updates `<title>` for both SSR and SPA updates (wrapped by `titleTemplate` if configured).
 - `SetMeta(name, content string)`: Sets or replaces a `<meta name="...">` tag (for example `description`).

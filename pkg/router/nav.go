@@ -64,10 +64,8 @@ func (n *Nav) QueryValues() url.Values {
 	if raw == "" {
 		return url.Values{}
 	}
-	vals, err := url.ParseQuery(raw)
-	if err != nil {
-		return url.Values{}
-	}
+	// Match URL.Query: a malformed pair should not hide unrelated parameters.
+	vals, _ := url.ParseQuery(raw)
 	return vals
 }
 

@@ -172,7 +172,7 @@ func ParseHeadTags(fragment string) []HeadTag {
 		end := openEnd + 1
 		if name != "" && !selfClosing && !isHeadVoidTag(name) {
 			closing := "</" + name + ">"
-			if idx := strings.Index(strings.ToLower(s[end:]), closing); idx >= 0 {
+			if idx := indexHeadClosingTag(s[end:], closing); idx >= 0 {
 				end += idx + len(closing)
 			}
 		}
@@ -182,6 +182,23 @@ func ParseHeadTags(fragment string) []HeadTag {
 		i = end
 	}
 	return tags
+}
+
+// Search the original bytes. Lowercasing the entire fragment can change
+// the byte length of text before the closing tag (for example, İstanbul).
+func indexHeadClosingTag(s, closing string) int {
+	for offset := 0; offset+len(closing) <= len(s); {
+		i := strings.Index(s[offset:], "</")
+		if i < 0 {
+			break
+		}
+		offset += i
+		if len(s)-offset >= len(closing) && strings.EqualFold(s[offset:offset+len(closing)], closing) {
+			return offset
+		}
+		offset += 2
+	}
+	return -1
 }
 
 func isHeadSpace(ch byte) bool {
